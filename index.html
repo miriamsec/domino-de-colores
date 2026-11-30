@@ -5,8 +5,7 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <title>DomUno</title>
 
@@ -36,28 +35,6 @@
     <input type="radio" name="vista" id="check-salida" class="check-oculto">
 
     <input type="checkbox" id="check-reglas" class="check-oculto">
-
-    <script>
-
-        if (
-            new URLSearchParams(
-                location.search
-            ).get("jugando") === "1"
-        ) {
-
-            document.getElementById(
-                "check-juego"
-            ).checked = true;
-
-
-            history.replaceState(
-                null,
-                "",
-                location.pathname
-            );
-        }
-
-    </script>
 
 
 
@@ -232,7 +209,8 @@
                 <li>
 
                     Si no tienes ninguna ficha jugable,
-                    debes robar del pozo.
+                    debes robar una ficha del pozo (solo una por turno).
+                    Si encaja, la juegas; si no, pasas el turno.
 
                 </li>
 
@@ -661,7 +639,7 @@
                     </h2>
 
 
-                    <p id="mensaje-juego"></p>
+                    <p id="mensaje-juego" role="status" aria-live="polite"></p>
 
 
                 </section>
@@ -672,7 +650,8 @@
 
 
 
-            <section class="resultado-partida" id="resultado-partida">
+            <section class="resultado-partida" id="resultado-partida" role="dialog" aria-labelledby="resultado-titulo"
+                aria-live="assertive">
 
 
                 <h2>

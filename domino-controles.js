@@ -180,25 +180,56 @@ botonPasar.addEventListener("click", function () {
     }
 });
 
-if (
-    turno === "maquina" &&
-    !partidaTerminada
-) {
-    ejecutarTurnoMaquinaVisual();
+/*
+   EMPEZAR UNA RONDA
+   Pinta el reparto actual y arranca el primer turno.
+   Se usa al cargar la página y en cada ronda nueva, sin recargar.
+*/
+function empezarRonda() {
+    fichaSeleccionada = null;
+    marcadorRegistrado = false;
+    puntosDeEstaRonda = 0;
 
-} else {
-    mostrarMensaje(
-        "Tu turno: arrastra una ficha a un extremo del tablero."
-    );
+    document
+        .querySelector("#resultado-partida")
+        .classList.remove("visible");
 
-    activarControlesJugador();
+    mostrarRondas();
+    actualizarBotonNuevaPartida();
+    actualizarInterfazVisual();
+
+    if (turno === "maquina") {
+        ejecutarTurnoMaquinaVisual();
+    } else {
+        mostrarMensaje(textoTuTurno());
+    }
 }
 
+// Reparte de nuevo. Si la ronda anterior había terminado, pasa
+// a la siguiente (o empieza de cero si alguien llegó a 100).
 function empezarNuevaPartida() {
-    location.href =
-        location.pathname +
-        "?jugando=1";
+    // Cualquier turno de la máquina que estuviera pendiente
+    // pertenece a la ronda anterior y se descarta.
+    idRonda++;
+    turnoMaquinaEnEspera = false;
+
+    limpiarArrastreTactil();
+    avanzarRondaSiCorresponde();
+    iniciarRonda();
+    empezarRonda();
 }
+
+// Si la máquina tenía que empezar mientras el jugador estaba
+// en el menú, juega en cuanto se entra en el tablero.
+document
+    .querySelector("#check-juego")
+    .addEventListener("change", function () {
+        if (turnoMaquinaEnEspera) {
+            ejecutarTurnoMaquinaVisual();
+        }
+    });
+
+empezarRonda();
 
 const botonNuevaPartida =
     document.querySelector("#btn-nueva-partida");
@@ -224,12 +255,7 @@ botonNuevaPartida.addEventListener("click", function () {
         return;
     }
 
-    rondas.jugador = 0;
-    rondas.maquina = 0;
-    rondas.ronda = 1;
-    rondas.rondaTerminada = false;
-    guardarRondas();
-
+    reiniciarPuntos();
     empezarNuevaPartida();
 });
 

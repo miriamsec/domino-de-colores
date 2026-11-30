@@ -8,7 +8,8 @@
    2. Táctil: arrastrar con el dedo (Pointer Events), porque
       el drag & drop nativo funciona mal en móviles.
    3. Tocar/hacer clic en la ficha y después en el extremo.
-      Con teclado: Enter para elegir ficha y flechas ← → para jugarla.
+      Con teclado: Tab para llegar a la ficha, Enter para elegirla
+      y flechas ← → para jugarla.
 
    Roles (igual que en la guía):
    - Elemento arrastrable: cada ficha de la mano (draggable="true").
@@ -116,6 +117,12 @@ function crearExtremoTablero(lado) {
         extremo.classList.remove("extremo--sobre-ella");
 
         const ficha = fichaArrastrada;
+
+        // Al jugar la ficha se redibuja la mano y el elemento
+        // arrastrado desaparece, así que "dragend" puede no llegar:
+        // limpiamos aquí el estado del arrastre.
+        fichaArrastrada = null;
+        document.body.classList.remove("arrastrando-ficha");
 
         if (ficha !== null) {
             jugarFichaEnLado(ficha, lado);

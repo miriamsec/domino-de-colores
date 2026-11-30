@@ -388,6 +388,15 @@ function mostrarMensaje(texto) {
     zonaMensaje.textContent = texto;
 }
 
+// " y roba 2 fichas", " y roba 1 ficha" o un aviso si el pozo estaba vacío.
+function textoFichasRobadas(cantidad, verbo) {
+    if (cantidad === 0) {
+        return " (el pozo está vacío, no hay nada que robar)";
+    }
+
+    return ` y ${verbo} ${cantidad} ${cantidad === 1 ? "ficha" : "fichas"}`;
+}
+
 function mostrarMensajeEfecto() {
     if (ultimoEfecto === null) {
         return false;
@@ -422,9 +431,9 @@ function mostrarMensajeEfecto() {
     ) {
         mostrarMensaje(
             "Doble con número y color. " +
-            "La máquina pierde turno y roba " +
-            ultimoEfecto.cantidad +
-            " fichas. Vuelves a jugar."
+            "La máquina pierde turno" +
+            textoFichasRobadas(ultimoEfecto.cantidad, "roba") +
+            ". Vuelves a jugar."
         );
         return true;
     }
@@ -436,9 +445,9 @@ function mostrarMensajeEfecto() {
         mostrarMensaje(
             "La máquina ha jugado un doble " +
             "coincidiendo número y color. " +
-            "Pierdes tu turno y robas " +
-            ultimoEfecto.cantidad +
-            " fichas."
+            "Pierdes tu turno" +
+            textoFichasRobadas(ultimoEfecto.cantidad, "robas") +
+            "."
         );
         return true;
     }
@@ -471,6 +480,13 @@ function mostrarResultadoFinal() {
     mostrarPuntosEnResultado();
 
     zonaResultado.classList.add("visible");
+
+    // Con teclado, el foco va directo al botón para seguir jugando.
+    const botonSiguiente = document.querySelector("#btn-siguiente-ronda");
+
+    if (botonSiguiente) {
+        botonSiguiente.focus();
+    }
 
     if (resultadoPartida === "jugador") {
         sonidoVictoria();
@@ -507,39 +523,41 @@ function mostrarMensajeResultado() {
 const CLAVE_MARCADOR = "domino-marcador";
 
 function cargarMarcador() {
-    const guardado = localStorage.getItem(CLAVE_MARCADOR);
-
-    if (!guardado) {
-        return {
-            victorias: 0,
-            derrotas: 0
-        };
-    }
-
+    // Todo dentro del try: en modo privado o con el almacenamiento
+    // bloqueado, localStorage puede lanzar un error al leer.
     try {
-        const datos = JSON.parse(guardado);
+        const datos = JSON.parse(
+            localStorage.getItem(CLAVE_MARCADOR)
+        );
 
-        return {
-            victorias: datos.victorias || 0,
-            derrotas: datos.derrotas || 0
-        };
-
+        if (datos) {
+            return {
+                victorias: datos.victorias || 0,
+                derrotas: datos.derrotas || 0
+            };
+        }
     } catch (error) {
-        return {
-            victorias: 0,
-            derrotas: 0
-        };
+        // Se empieza con el marcador a cero.
     }
+
+    return {
+        victorias: 0,
+        derrotas: 0
+    };
 }
 
 const marcador = cargarMarcador();
 let marcadorRegistrado = false;
 
 function guardarMarcador() {
-    localStorage.setItem(
-        CLAVE_MARCADOR,
-        JSON.stringify(marcador)
-    );
+    try {
+        localStorage.setItem(
+            CLAVE_MARCADOR,
+            JSON.stringify(marcador)
+        );
+    } catch (error) {
+        // No pasa nada si no se puede guardar.
+    }
 }
 
 function mostrarMarcador() {
@@ -607,7 +625,10 @@ function describirJugadaMaquina(haJugado, haRobado) {
     }
 
     const lado =
-        tablero[0] === ultimaFichaColocada ? "izquierda" : "derecha";
+        tablero[0] === ultimaFichaColocada &&
+        tablero[tablero.length - 1] !== ultimaFichaColocada
+            ? "izquierda"
+            : "derecha";
 
     return (
         (haRobado ? "La máquina ha robado y ha jugado " : "La máquina ha jugado ") +
@@ -686,9 +707,21 @@ function lanzarConfeti() {
     }, 4000);
 }
 
+// Cada ronda tiene un número. Si se empieza otra ronda mientras
+// la máquina "piensa", su turno pendiente se descarta.
+let idRonda = 0;
+
+// Si le toca a la máquina pero el jugador aún está en el menú,
+// espera a que entre en el tablero para no perderse la jugada.
+let turnoMaquinaEnEspera = false;
+
+function juegoVisible() {
+    const vistaJuego = document.querySelector("#check-juego");
+    return vistaJuego === null || vistaJuego.checked;
+}
+
 function ejecutarTurnoMaquinaVisual() {
     if (partidaTerminada) {
-        desactivarControlesJugador();
         mostrarMensajeResultado();
         return;
     }
@@ -699,9 +732,18 @@ function ejecutarTurnoMaquinaVisual() {
 
     desactivarControlesJugador();
 
+    if (!juegoVisible()) {
+        turnoMaquinaEnEspera = true;
+        return;
+    }
+
+    turnoMaquinaEnEspera = false;
+
     mostrarMensaje(
         "La máquina está pensando..."
     );
+
+    const rondaDeEsteTurno = idRonda;
 
     const tiempoPensamiento =
         2000 +
@@ -710,15 +752,16 @@ function ejecutarTurnoMaquinaVisual() {
         );
 
     setTimeout(function () {
-        const pozoAntes = fichasPozo.length;
+        if (rondaDeEsteTurno !== idRonda) {
+            return;
+        }
+
         const fichaAntes = ultimaFichaColocada;
 
         jugarTurnoMaquina();
 
         const haJugado = ultimaFichaColocada !== fichaAntes;
-        const haRobado =
-            fichasPozo.length < pozoAntes &&
-            !(ultimoEfecto && ultimoEfecto.tipo === "bloqueo-roba2");
+        const haRobado = maquinaHaRobado;
 
         if (haRobado) {
             sonidoRobar();
@@ -735,7 +778,6 @@ function ejecutarTurnoMaquinaVisual() {
         }
 
         if (partidaTerminada) {
-            desactivarControlesJugador();
             mostrarMensajeResultado();
             return;
         }
@@ -744,7 +786,9 @@ function ejecutarTurnoMaquinaVisual() {
             mostrarMensajeEfecto();
 
             setTimeout(function () {
-                ejecutarTurnoMaquinaVisual();
+                if (rondaDeEsteTurno === idRonda) {
+                    ejecutarTurnoMaquinaVisual();
+                }
             }, 2500);
 
             return;
@@ -754,17 +798,30 @@ function ejecutarTurnoMaquinaVisual() {
 
         mostrarMensaje(
             describirJugadaMaquina(haJugado, haRobado) +
-            "Tu turno: arrastra una ficha a un extremo."
+            textoTuTurno()
         );
 
     }, tiempoPensamiento);
+}
+
+// Indicación para el jugador según lo que puede hacer.
+function textoTuTurno() {
+    if (obtenerFichasJugables(fichasJugador).length > 0) {
+        return "Tu turno: arrastra una ficha a un extremo.";
+    }
+
+    if (fichasPozo.length > 0) {
+        return "Tu turno: ninguna ficha encaja, roba del pozo.";
+    }
+
+    return "Tu turno: no puedes jugar y el pozo está vacío, pasa.";
 }
 
 /*
    RONDAS A 100 PUNTOS
    Cada ronda, quien gana se lleva los puntos de las fichas que le
    quedan al rival. Gana la partida el primero en llegar a 100.
-   Se guarda en localStorage porque "Nueva partida" recarga la página.
+   Se guarda en localStorage para no perder los puntos al recargar.
 */
 
 const CLAVE_RONDAS = "domuno-rondas";
@@ -819,20 +876,33 @@ function hayGanadorDelMatch() {
 
 const rondas = cargarRondas();
 
-// Al cargar la página: si la ronda anterior terminó, empieza la
-// siguiente; si además alguien llegó a 100, se empieza de cero.
-if (rondas.rondaTerminada) {
-    if (hayGanadorDelMatch()) {
-        rondas.jugador = 0;
-        rondas.maquina = 0;
-        rondas.ronda = 1;
-    } else {
-        rondas.ronda++;
+// Si la ronda anterior terminó, empieza la siguiente; si además
+// alguien llegó a 100, la partida empieza de cero.
+function avanzarRondaSiCorresponde() {
+    if (!rondas.rondaTerminada) {
+        return;
     }
 
+    if (hayGanadorDelMatch()) {
+        reiniciarPuntos();
+        return;
+    }
+
+    rondas.ronda++;
     rondas.rondaTerminada = false;
     guardarRondas();
 }
+
+function reiniciarPuntos() {
+    rondas.jugador = 0;
+    rondas.maquina = 0;
+    rondas.ronda = 1;
+    rondas.rondaTerminada = false;
+    guardarRondas();
+}
+
+// Al cargar la página (por si se cerró al terminar una ronda).
+avanzarRondaSiCorresponde();
 
 let puntosDeEstaRonda = 0;
 
@@ -976,18 +1046,5 @@ function prepararOpciones() {
 }
 
 prepararOpciones();
-mostrarRondas();
-actualizarBotonNuevaPartida();
-
-mostrarFichasJugador();
-mostrarFichasMaquina();
-mostrarFichasPozo();
-mostrarTablero();
-actualizarInformacionPartida();
 mostrarMarcador();
-
-if (turno === "jugador" && !partidaTerminada) {
-    activarControlesJugador();
-} else {
-    desactivarControlesJugador();
-}
+// El primer reparto lo pinta domino-controles.js (empezarRonda).

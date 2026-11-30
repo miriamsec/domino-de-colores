@@ -1,3 +1,9 @@
+/*
+   LÓGICA DEL JUEGO
+   Fichas, reparto, reglas, turnos, máquina y final de la ronda.
+   No toca el HTML: de eso se encarga domino-interfaz.js.
+*/
+
 class Ficha {
     constructor(numeroA, colorA, numeroB, colorB) {
         this.numeroA = numeroA;
@@ -7,415 +13,16 @@ class Ficha {
     }
 }
 
-const colores = [
-    "red",
-    "yellow",
-    "blue",
-    "green"
-];
+const colores = ["red", "yellow", "blue", "green"];
 
-const coloresDobles = [
-    "red",
-    "red",
-    "yellow",
-    "yellow",
-    "blue",
-    "blue",
-    "green",
-    "green"
-];
-
-const indiceColorEliminar =
-    Math.floor(
-        Math.random() *
-        coloresDobles.length
-    );
-
-coloresDobles.splice(
-    indiceColorEliminar,
-    1
-);
-
-for (
-    let i = coloresDobles.length - 1;
-    i > 0;
-    i--
-) {
-    const indiceAleatorio =
-        Math.floor(
-            Math.random() *
-            (i + 1)
-        );
-
-    const colorTemporal =
-        coloresDobles[i];
-
-    coloresDobles[i] =
-        coloresDobles[
-            indiceAleatorio
-        ];
-
-    coloresDobles[
-        indiceAleatorio
-    ] = colorTemporal;
-}
-
-const fichas = [];
-
-let indiceDoble = 0;
-
-for (
-    let numeroA = 0;
-    numeroA <= 6;
-    numeroA++
-) {
-    for (
-        let numeroB = numeroA;
-        numeroB <= 6;
-        numeroB++
-    ) {
-        let colorA;
-        let colorB;
-
-        if (
-            numeroA === numeroB
-        ) {
-            colorA =
-                coloresDobles[
-                    indiceDoble
-                ];
-
-            colorB = colorA;
-
-            indiceDoble++;
-        } else {
-            const indiceColorA =
-                Math.floor(
-                    Math.random() *
-                    colores.length
-                );
-
-            colorA =
-                colores[
-                    indiceColorA
-                ];
-
-            let indiceColorB =
-                Math.floor(
-                    Math.random() *
-                    colores.length
-                );
-
-            colorB =
-                colores[
-                    indiceColorB
-                ];
-
-            while (
-                colorA === colorB
-            ) {
-                indiceColorB =
-                    Math.floor(
-                        Math.random() *
-                        colores.length
-                    );
-
-                colorB =
-                    colores[
-                        indiceColorB
-                    ];
-            }
-        }
-
-        const nuevaFicha =
-            new Ficha(
-                numeroA,
-                colorA,
-                numeroB,
-                colorB
-            );
-
-        fichas.push(
-            nuevaFicha
-        );
-    }
-}
-
-for (
-    let i = fichas.length - 1;
-    i > 0;
-    i--
-) {
-    const indiceAleatorio =
-        Math.floor(
-            Math.random() *
-            (i + 1)
-        );
-
-    const fichaTemporal =
-        fichas[i];
-
-    fichas[i] =
-        fichas[
-            indiceAleatorio
-        ];
-
-    fichas[
-        indiceAleatorio
-    ] = fichaTemporal;
-}
-
+// Estado de la ronda. Los arrays son const y se vacían con
+// .length = 0 para que los demás archivos siempre vean los mismos.
 const fichasJugador = [];
 const fichasMaquina = [];
 const fichasPozo = [];
-
-for (
-    let i = 0;
-    i < 7;
-    i++
-) {
-    const fichaSacada =
-        fichas.pop();
-
-    fichasJugador.push(
-        fichaSacada
-    );
-}
-
-for (
-    let i = 0;
-    i < 7;
-    i++
-) {
-    const fichaSacada =
-        fichas.pop();
-
-    fichasMaquina.push(
-        fichaSacada
-    );
-}
-
-for (
-    let i = 0;
-    i < 14;
-    i++
-) {
-    const fichaSacada =
-        fichas.pop();
-
-    fichasPozo.push(
-        fichaSacada
-    );
-}
-
-let dobleMasAltoJugador = -1;
-let fichaDobleMasAltoJugador = null;
-
-for (
-    const ficha of fichasJugador
-) {
-    if (
-        ficha.numeroA ===
-        ficha.numeroB
-    ) {
-        if (
-            ficha.numeroA >
-            dobleMasAltoJugador
-        ) {
-            dobleMasAltoJugador =
-                ficha.numeroA;
-
-            fichaDobleMasAltoJugador =
-                ficha;
-        }
-    }
-}
-
-let dobleMasAltoMaquina = -1;
-let fichaDobleMasAltoMaquina = null;
-
-for (
-    const ficha of fichasMaquina
-) {
-    if (
-        ficha.numeroA ===
-        ficha.numeroB
-    ) {
-        if (
-            ficha.numeroA >
-            dobleMasAltoMaquina
-        ) {
-            dobleMasAltoMaquina =
-                ficha.numeroA;
-
-            fichaDobleMasAltoMaquina =
-                ficha;
-        }
-    }
-}
-
-let turno = null;
-let fichaInicial = null;
-
-if (
-    dobleMasAltoJugador >
-    dobleMasAltoMaquina
-) {
-    turno = "jugador";
-
-    fichaInicial =
-        fichaDobleMasAltoJugador;
-
-} else if (
-    dobleMasAltoMaquina >
-    dobleMasAltoJugador
-) {
-    turno = "maquina";
-
-    fichaInicial =
-        fichaDobleMasAltoMaquina;
-
-} else {
-    let sumaMasAltaJugador = -1;
-    let sumaMasAltaMaquina = -1;
-
-    let fichaSumaMasAltaJugador =
-        null;
-
-    let fichaSumaMasAltaMaquina =
-        null;
-
-    for (
-        const ficha of fichasJugador
-    ) {
-        const sumaFicha =
-            ficha.numeroA +
-            ficha.numeroB;
-
-        if (
-            sumaFicha >
-            sumaMasAltaJugador
-        ) {
-            sumaMasAltaJugador =
-                sumaFicha;
-
-            fichaSumaMasAltaJugador =
-                ficha;
-        }
-    }
-
-    for (
-        const ficha of fichasMaquina
-    ) {
-        const sumaFicha =
-            ficha.numeroA +
-            ficha.numeroB;
-
-        if (
-            sumaFicha >
-            sumaMasAltaMaquina
-        ) {
-            sumaMasAltaMaquina =
-                sumaFicha;
-
-            fichaSumaMasAltaMaquina =
-                ficha;
-        }
-    }
-
-    if (
-        sumaMasAltaJugador >
-        sumaMasAltaMaquina
-    ) {
-        turno = "jugador";
-
-        fichaInicial =
-            fichaSumaMasAltaJugador;
-
-    } else if (
-        sumaMasAltaMaquina >
-        sumaMasAltaJugador
-    ) {
-        turno = "maquina";
-
-        fichaInicial =
-            fichaSumaMasAltaMaquina;
-
-    } else {
-        const empiezaJugador =
-            Math.random() < 0.5;
-
-        if (
-            empiezaJugador
-        ) {
-            turno = "jugador";
-
-            fichaInicial =
-                fichaSumaMasAltaJugador;
-        } else {
-            turno = "maquina";
-
-            fichaInicial =
-                fichaSumaMasAltaMaquina;
-        }
-    }
-}
-
 const tablero = [];
 
-const turnoInicial = turno;
-
-if (
-    turno === "jugador"
-) {
-    const indiceFichaInicial =
-        fichasJugador.findIndex(
-            ficha =>
-                ficha === fichaInicial
-        );
-
-    if (
-        indiceFichaInicial !== -1
-    ) {
-        const fichaJugada =
-            fichasJugador.splice(
-                indiceFichaInicial,
-                1
-            )[0];
-
-        tablero.push(
-            fichaJugada
-        );
-    }
-
-    turno = "maquina";
-
-} else if (
-    turno === "maquina"
-) {
-    const indiceFichaInicial =
-        fichasMaquina.findIndex(
-            ficha =>
-                ficha === fichaInicial
-        );
-
-    if (
-        indiceFichaInicial !== -1
-    ) {
-        const fichaJugada =
-            fichasMaquina.splice(
-                indiceFichaInicial,
-                1
-            )[0];
-
-        tablero.push(
-            fichaJugada
-        );
-
-        turno = "jugador";
-    }
-}
-
+let turno = null;
 let partidaTerminada = false;
 let resultadoPartida = null;
 let ultimoEfecto = null;
@@ -427,26 +34,194 @@ let maquinaHaRobado = false;
 // La interfaz la usa para animarla en el lado correcto.
 let ultimaFichaColocada = null;
 
+let extremoIzquierdo = null;
+let colorExtremoIzquierdo = null;
+let extremoDerecho = null;
+let colorExtremoDerecho = null;
+
 // Números que el jugador NO tiene: cada vez que el jugador
 // tiene que robar, es porque no le sirve ningún extremo.
 // La máquina en modo difícil usa esta pista.
 const numerosQueFaltanJugador = new Set();
 
-// Dificultad de la máquina: "facil", "normal" o "dificil".
-// Se guarda en localStorage para recordarla entre partidas.
+
+/* ---------- Utilidades ---------- */
+
+function elementoAleatorio(lista) {
+    return lista[Math.floor(Math.random() * lista.length)];
+}
+
+// Algoritmo de Fisher-Yates: baraja el array sin sesgos.
+function barajar(lista) {
+    for (let i = lista.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lista[i], lista[j]] = [lista[j], lista[i]];
+    }
+
+    return lista;
+}
+
+function esDoble(ficha) {
+    return ficha.numeroA === ficha.numeroB;
+}
+
+function puntosFicha(ficha) {
+    return ficha.numeroA + ficha.numeroB;
+}
+
+
+/* ---------- Creación y reparto ---------- */
+
+// Colores de los 7 dobles: dos de cada color menos uno
+// eliminado al azar, así el reparto siempre es 2-2-2-1.
+function crearColoresDobles() {
+    const lista = [];
+
+    for (const color of colores) {
+        lista.push(color, color);
+    }
+
+    lista.splice(Math.floor(Math.random() * lista.length), 1);
+
+    return barajar(lista);
+}
+
+// Las 28 fichas del doble-seis. Los dobles son monocolor y
+// las demás tienen dos colores distintos.
+function crearFichas() {
+    const coloresDobles = crearColoresDobles();
+    const nuevas = [];
+
+    for (let numeroA = 0; numeroA <= 6; numeroA++) {
+        for (let numeroB = numeroA; numeroB <= 6; numeroB++) {
+            let colorA;
+            let colorB;
+
+            if (numeroA === numeroB) {
+                colorA = coloresDobles.pop();
+                colorB = colorA;
+            } else {
+                colorA = elementoAleatorio(colores);
+                colorB = elementoAleatorio(
+                    colores.filter(color => color !== colorA)
+                );
+            }
+
+            nuevas.push(new Ficha(numeroA, colorA, numeroB, colorB));
+        }
+    }
+
+    return barajar(nuevas);
+}
+
+// Devuelve la ficha más alta de una mano según un criterio.
+function fichaConMayor(mano, valor) {
+    let mejor = null;
+
+    for (const ficha of mano) {
+        if (mejor === null || valor(ficha) > valor(mejor)) {
+            mejor = ficha;
+        }
+    }
+
+    return mejor;
+}
+
+// Decide quién empieza: el doble más alto; si nadie tiene
+// dobles, la ficha con más puntos; si empatan, al azar.
+function decidirQuienEmpieza() {
+    const dobleJugador = fichaConMayor(fichasJugador.filter(esDoble), puntosFicha);
+    const dobleMaquina = fichaConMayor(fichasMaquina.filter(esDoble), puntosFicha);
+
+    const valorDobleJugador = dobleJugador ? dobleJugador.numeroA : -1;
+    const valorDobleMaquina = dobleMaquina ? dobleMaquina.numeroA : -1;
+
+    if (valorDobleJugador > valorDobleMaquina) {
+        return { quien: "jugador", ficha: dobleJugador };
+    }
+
+    if (valorDobleMaquina > valorDobleJugador) {
+        return { quien: "maquina", ficha: dobleMaquina };
+    }
+
+    const altaJugador = fichaConMayor(fichasJugador, puntosFicha);
+    const altaMaquina = fichaConMayor(fichasMaquina, puntosFicha);
+
+    const sumaJugador = puntosFicha(altaJugador);
+    const sumaMaquina = puntosFicha(altaMaquina);
+
+    if (
+        sumaJugador > sumaMaquina ||
+        (sumaJugador === sumaMaquina && Math.random() < 0.5)
+    ) {
+        return { quien: "jugador", ficha: altaJugador };
+    }
+
+    return { quien: "maquina", ficha: altaMaquina };
+}
+
+function quitarDeMano(mano, ficha) {
+    const indice = mano.indexOf(ficha);
+
+    if (indice !== -1) {
+        mano.splice(indice, 1);
+    }
+}
+
+// Prepara una ronda nueva: crea y reparte las fichas,
+// coloca la ficha inicial y decide de quién es el turno.
+function iniciarRonda() {
+    fichasJugador.length = 0;
+    fichasMaquina.length = 0;
+    fichasPozo.length = 0;
+    tablero.length = 0;
+    numerosQueFaltanJugador.clear();
+
+    partidaTerminada = false;
+    resultadoPartida = null;
+    ultimoEfecto = null;
+    jugadorHaRobado = false;
+    maquinaHaRobado = false;
+    ultimaFichaColocada = null;
+
+    const mazo = crearFichas();
+
+    fichasJugador.push(...mazo.splice(0, 7));
+    fichasMaquina.push(...mazo.splice(0, 7));
+    fichasPozo.push(...mazo);
+
+    const inicio = decidirQuienEmpieza();
+
+    quitarDeMano(
+        inicio.quien === "jugador" ? fichasJugador : fichasMaquina,
+        inicio.ficha
+    );
+
+    tablero.push(inicio.ficha);
+
+    extremoIzquierdo = inicio.ficha.numeroA;
+    colorExtremoIzquierdo = inicio.ficha.colorA;
+    extremoDerecho = inicio.ficha.numeroB;
+    colorExtremoDerecho = inicio.ficha.colorB;
+
+    // Quien pone la ficha inicial ya ha jugado: le toca al otro.
+    turno = inicio.quien === "jugador" ? "maquina" : "jugador";
+}
+
+
+/* ---------- Dificultad ---------- */
+
+// "facil", "normal" o "dificil". Se guarda en localStorage
+// para recordarla entre partidas.
 const CLAVE_DIFICULTAD = "domuno-dificultad";
+const DIFICULTADES = ["facil", "normal", "dificil"];
 
 let dificultad = "normal";
 
 try {
-    const dificultadGuardada =
-        localStorage.getItem(CLAVE_DIFICULTAD);
+    const dificultadGuardada = localStorage.getItem(CLAVE_DIFICULTAD);
 
-    if (
-        dificultadGuardada === "facil" ||
-        dificultadGuardada === "normal" ||
-        dificultadGuardada === "dificil"
-    ) {
+    if (DIFICULTADES.includes(dificultadGuardada)) {
         dificultad = dificultadGuardada;
     }
 } catch (error) {
@@ -454,460 +229,193 @@ try {
 }
 
 function cambiarDificultad(nuevaDificultad) {
+    if (!DIFICULTADES.includes(nuevaDificultad)) {
+        return;
+    }
+
     dificultad = nuevaDificultad;
 
     try {
-        localStorage.setItem(
-            CLAVE_DIFICULTAD,
-            nuevaDificultad
-        );
+        localStorage.setItem(CLAVE_DIFICULTAD, nuevaDificultad);
     } catch (error) {
         // No pasa nada si no se puede guardar.
     }
 }
 
-let extremoIzquierdo =
-    tablero[0].numeroA;
 
-let colorExtremoIzquierdo =
-    tablero[0].colorA;
+/* ---------- Reglas básicas ---------- */
 
-let extremoDerecho =
-    tablero[0].numeroB;
-
-let colorExtremoDerecho =
-    tablero[0].colorB;
-
-function esJugable(ficha) {
-    return (
-        ficha.numeroA === extremoIzquierdo ||
-        ficha.numeroA === extremoDerecho ||
-        ficha.numeroB === extremoIzquierdo ||
-        ficha.numeroB === extremoDerecho
-    );
-}
-
-function obtenerFichasJugables(
-    mano
-) {
-    return mano.filter(
-        ficha =>
-            esJugable(ficha)
-    );
-}
-
-function puedeJugarIzquierda(
-    ficha
-) {
+function puedeJugarIzquierda(ficha) {
     return (
         ficha.numeroA === extremoIzquierdo ||
         ficha.numeroB === extremoIzquierdo
     );
 }
 
-function puedeJugarDerecha(
-    ficha
-) {
+function puedeJugarDerecha(ficha) {
     return (
         ficha.numeroA === extremoDerecho ||
         ficha.numeroB === extremoDerecho
     );
 }
 
+function esJugable(ficha) {
+    return puedeJugarIzquierda(ficha) || puedeJugarDerecha(ficha);
+}
+
+function obtenerFichasJugables(mano) {
+    return mano.filter(esJugable);
+}
+
 function girarFicha(ficha) {
-    const numeroTemporal =
-        ficha.numeroA;
-
-    const colorTemporal =
-        ficha.colorA;
-
-    ficha.numeroA =
-        ficha.numeroB;
-
-    ficha.colorA =
-        ficha.colorB;
-
-    ficha.numeroB =
-        numeroTemporal;
-
-    ficha.colorB =
-        colorTemporal;
+    [ficha.numeroA, ficha.numeroB] = [ficha.numeroB, ficha.numeroA];
+    [ficha.colorA, ficha.colorB] = [ficha.colorB, ficha.colorA];
 }
 
-function jugarFichaDerecha(
-    ficha
-) {
-    if (
-        ficha.numeroA ===
-        extremoDerecho
-    ) {
-        const coincideColor =
-            ficha.colorA ===
-            colorExtremoDerecho;
-
-        tablero.push(
-            ficha
-        );
-
-        ultimaFichaColocada = ficha;
-
-        extremoDerecho =
-            ficha.numeroB;
-
-        colorExtremoDerecho =
-            ficha.colorB;
-
-        return coincideColor;
-
-    } else if (
-        ficha.numeroB ===
-        extremoDerecho
-    ) {
-        girarFicha(
-            ficha
-        );
-
-        const coincideColor =
-            ficha.colorA ===
-            colorExtremoDerecho;
-
-        tablero.push(
-            ficha
-        );
-
-        ultimaFichaColocada = ficha;
-
-        extremoDerecho =
-            ficha.numeroB;
-
-        colorExtremoDerecho =
-            ficha.colorB;
-
-        return coincideColor;
+// Coloca la ficha a la derecha (girándola si hace falta).
+// Devuelve true si también coincide el color.
+function jugarFichaDerecha(ficha) {
+    if (ficha.numeroA !== extremoDerecho) {
+        girarFicha(ficha);
     }
 
-    return false;
+    const coincideColor = ficha.colorA === colorExtremoDerecho;
+
+    tablero.push(ficha);
+    ultimaFichaColocada = ficha;
+
+    extremoDerecho = ficha.numeroB;
+    colorExtremoDerecho = ficha.colorB;
+
+    return coincideColor;
 }
 
-function jugarFichaIzquierda(
-    ficha
-) {
-    if (
-        ficha.numeroB ===
-        extremoIzquierdo
-    ) {
-        const coincideColor =
-            ficha.colorB ===
-            colorExtremoIzquierdo;
-
-        tablero.unshift(
-            ficha
-        );
-
-        ultimaFichaColocada = ficha;
-
-        extremoIzquierdo =
-            ficha.numeroA;
-
-        colorExtremoIzquierdo =
-            ficha.colorA;
-
-        return coincideColor;
-
-    } else if (
-        ficha.numeroA ===
-        extremoIzquierdo
-    ) {
-        girarFicha(
-            ficha
-        );
-
-        const coincideColor =
-            ficha.colorB ===
-            colorExtremoIzquierdo;
-
-        tablero.unshift(
-            ficha
-        );
-
-        ultimaFichaColocada = ficha;
-
-        extremoIzquierdo =
-            ficha.numeroA;
-
-        colorExtremoIzquierdo =
-            ficha.colorA;
-
-        return coincideColor;
+// Coloca la ficha a la izquierda (girándola si hace falta).
+// Devuelve true si también coincide el color.
+function jugarFichaIzquierda(ficha) {
+    if (ficha.numeroB !== extremoIzquierdo) {
+        girarFicha(ficha);
     }
 
-    return false;
+    const coincideColor = ficha.colorB === colorExtremoIzquierdo;
+
+    tablero.unshift(ficha);
+    ultimaFichaColocada = ficha;
+
+    extremoIzquierdo = ficha.numeroA;
+    colorExtremoIzquierdo = ficha.colorA;
+
+    return coincideColor;
 }
 
-function jugarFichaJugador(
-    ficha,
-    lado
-) {
-    if (
-        turno !== "jugador"
-    ) {
-        console.log(
-            "Ahora no es el turno del jugador"
-        );
-
-        return false;
-    }
-
-    ultimoEfecto = null;
-
-    const indiceFicha =
-        fichasJugador.findIndex(
-            fichaMano =>
-                fichaMano === ficha
-        );
-
-    if (
-        indiceFicha === -1
-    ) {
-        console.log(
-            "La ficha no está en la mano del jugador"
-        );
-
-        return false;
-    }
-
-    let coincideColor = false;
-
-    if (
-        lado === "izquierda"
-    ) {
-        if (
-            puedeJugarIzquierda(
-                ficha
-            )
-        ) {
-            coincideColor =
-                jugarFichaIzquierda(
-                    ficha
-                );
-        } else {
-            console.log(
-                "La ficha no puede jugarse a la izquierda"
-            );
-
-            return false;
-        }
-
-    } else if (
-        lado === "derecha"
-    ) {
-        if (
-            puedeJugarDerecha(
-                ficha
-            )
-        ) {
-            coincideColor =
-                jugarFichaDerecha(
-                    ficha
-                );
-        } else {
-            console.log(
-                "La ficha no puede jugarse a la derecha"
-            );
-
-            return false;
-        }
-
-    } else {
-        console.log(
-            "Lado no válido"
-        );
-
-        return false;
-    }
-
-    fichasJugador.splice(
-        indiceFicha,
-        1
-    );
-
-    jugadorHaRobado = false;
-
-    if (
-        comprobarFinPartida() !==
-        null
-    ) {
-        return true;
-    }
-
-    aplicarEfectoColor(
-        ficha,
-        "jugador",
-        coincideColor
-    );
-
-    if (
-        ultimoEfecto !== null
-    ) {
-        turno = "jugador";
-    } else {
-        turno = "maquina";
-    }
-
-    console.log(
-        "Ficha jugada correctamente"
-    );
-
-    console.log(
-        "Coincidencia de color:",
-        coincideColor
-    );
-
-    console.log(
-        "Efecto:",
-        ultimoEfecto
-    );
-
-    console.log(
-        "Turno actual:",
-        turno
-    );
-
-    return true;
+function jugarEnLado(ficha, lado) {
+    return lado === "izquierda"
+        ? jugarFichaIzquierda(ficha)
+        : jugarFichaDerecha(ficha);
 }
 
 function robarFicha(mano) {
-    if (
-        fichasPozo.length === 0
-    ) {
-        console.log(
-            "El pozo está vacío"
-        );
-
+    if (fichasPozo.length === 0) {
         return null;
     }
 
-    const fichaRobada =
-        fichasPozo.pop();
-
-    mano.push(
-        fichaRobada
-    );
+    const fichaRobada = fichasPozo.pop();
+    mano.push(fichaRobada);
 
     return fichaRobada;
 }
 
-function aplicarEfectoColor(
-    ficha,
-    quienJuega,
-    coincideColor
-) {
+// Efectos de color: número + color bloquea al rival y,
+// si además es un doble, el rival roba hasta 2 fichas.
+function aplicarEfectoColor(ficha, quienJuega, coincideColor) {
     ultimoEfecto = null;
 
-    if (
-        !coincideColor
-    ) {
+    if (!coincideColor) {
         return;
     }
 
-    const esDoble =
-        ficha.numeroA ===
-        ficha.numeroB;
-
-    if (
-        esDoble
-    ) {
-        let manoRival;
-
-        if (
-            quienJuega === "jugador"
-        ) {
-            manoRival =
-                fichasMaquina;
-        } else {
-            manoRival =
-                fichasJugador;
-        }
-
-        let cantidadRobada = 0;
-
-        for (
-            let i = 0;
-            i < 2;
-            i++
-        ) {
-            if (
-                fichasPozo.length === 0
-            ) {
-                break;
-            }
-
-            robarFicha(
-                manoRival
-            );
-
-            cantidadRobada++;
-        }
-
-        ultimoEfecto = {
-            tipo: "bloqueo-roba2",
-            jugador: quienJuega,
-            cantidad: cantidadRobada
-        };
-
-    } else {
-        ultimoEfecto = {
-            tipo: "bloqueo",
-            jugador: quienJuega
-        };
+    if (!esDoble(ficha)) {
+        ultimoEfecto = { tipo: "bloqueo", jugador: quienJuega };
+        return;
     }
+
+    const manoRival =
+        quienJuega === "jugador" ? fichasMaquina : fichasJugador;
+
+    let cantidadRobada = 0;
+
+    while (cantidadRobada < 2 && robarFicha(manoRival) !== null) {
+        cantidadRobada++;
+    }
+
+    ultimoEfecto = {
+        tipo: "bloqueo-roba2",
+        jugador: quienJuega,
+        cantidad: cantidadRobada
+    };
+}
+
+// Termina una jugada ya colocada: comprueba el final de la
+// ronda, aplica el efecto de color y decide el siguiente turno.
+function terminarJugada(ficha, quienJuega, coincideColor) {
+    if (comprobarFinPartida() !== null) {
+        return;
+    }
+
+    aplicarEfectoColor(ficha, quienJuega, coincideColor);
+
+    const rival = quienJuega === "jugador" ? "maquina" : "jugador";
+
+    // Con efecto, el rival pierde el turno y repite quien jugó.
+    turno = ultimoEfecto !== null ? quienJuega : rival;
+
+    // Si el efecto ha dejado la ronda sin salida (pozo vacío
+    // y nadie puede jugar), se termina aquí mismo.
+    comprobarFinPartida();
+}
+
+
+/* ---------- Acciones del jugador ---------- */
+
+function jugarFichaJugador(ficha, lado) {
+    if (turno !== "jugador" || partidaTerminada) {
+        return false;
+    }
+
+    if (!fichasJugador.includes(ficha)) {
+        return false;
+    }
+
+    const encaja =
+        (lado === "izquierda" && puedeJugarIzquierda(ficha)) ||
+        (lado === "derecha" && puedeJugarDerecha(ficha));
+
+    if (!encaja) {
+        return false;
+    }
+
+    ultimoEfecto = null;
+
+    const coincideColor = jugarEnLado(ficha, lado);
+
+    quitarDeMano(fichasJugador, ficha);
+    jugadorHaRobado = false;
+
+    terminarJugada(ficha, "jugador", coincideColor);
+
+    return true;
 }
 
 function robarFichaJugador() {
     ultimoEfecto = null;
 
     if (
-        turno !== "jugador"
-    ) {
-        console.log(
-            "Ahora no es el turno del jugador"
-        );
-
-        return false;
-    }
-
-    if (
-        jugadorHaRobado
-    ) {
-        console.log(
-            "El jugador ya ha robado una ficha este turno"
-        );
-
-        return false;
-    }
-
-    const jugablesJugador =
-        obtenerFichasJugables(
-            fichasJugador
-        );
-
-    if (
-        jugablesJugador.length > 0
-    ) {
-        console.log(
-            "El jugador tiene fichas jugables y no puede robar"
-        );
-
-        return false;
-    }
-
-    if (
+        turno !== "jugador" ||
+        partidaTerminada ||
+        jugadorHaRobado ||
+        obtenerFichasJugables(fichasJugador).length > 0 ||
         fichasPozo.length === 0
     ) {
-        console.log(
-            "No hay fichas en el pozo"
-        );
-
         return false;
     }
 
@@ -916,31 +424,8 @@ function robarFichaJugador() {
     numerosQueFaltanJugador.add(extremoIzquierdo);
     numerosQueFaltanJugador.add(extremoDerecho);
 
-    const fichaRobada =
-        robarFicha(
-            fichasJugador
-        );
-
+    robarFicha(fichasJugador);
     jugadorHaRobado = true;
-
-    console.log(
-        "El jugador ha robado:",
-        fichaRobada
-    );
-
-    if (
-        esJugable(
-            fichaRobada
-        )
-    ) {
-        console.log(
-            "La ficha robada se puede jugar"
-        );
-    } else {
-        console.log(
-            "La ficha robada no se puede jugar"
-        );
-    }
 
     return true;
 }
@@ -949,208 +434,34 @@ function pasarTurnoJugador() {
     ultimoEfecto = null;
 
     if (
-        turno !== "jugador"
+        turno !== "jugador" ||
+        partidaTerminada ||
+        obtenerFichasJugables(fichasJugador).length > 0 ||
+        (fichasPozo.length > 0 && !jugadorHaRobado)
     ) {
-        console.log(
-            "Ahora no es el turno del jugador"
-        );
-
         return false;
     }
 
-    const jugablesJugador =
-        obtenerFichasJugables(
-            fichasJugador
-        );
-
-    if (
-        jugablesJugador.length > 0
-    ) {
-        console.log(
-            "El jugador tiene fichas jugables y no puede pasar"
-        );
-
-        return false;
-    }
-
-    if (
-        fichasPozo.length > 0 &&
-        !jugadorHaRobado
-    ) {
-        console.log(
-            "Todavía quedan fichas en el pozo. El jugador debe robar una ficha"
-        );
-
-        return false;
-    }
-
-    if (
-        comprobarFinPartida() !==
-        null
-    ) {
+    if (comprobarFinPartida() !== null) {
         return true;
     }
 
     jugadorHaRobado = false;
-
     turno = "maquina";
 
-    console.log(
-        "El jugador pasa turno"
-    );
-
     return true;
 }
 
-function pasarTurnoMaquina() {
-    ultimoEfecto = null;
 
-    if (
-        turno !== "maquina"
-    ) {
-        console.log(
-            "Ahora no es el turno de la máquina"
-        );
+/* ---------- La máquina ---------- */
 
-        return false;
+// Número de la ficha que queda en contacto con el extremo.
+function colorDeConexion(ficha, lado) {
+    if (lado === "izquierda") {
+        return ficha.numeroB === extremoIzquierdo ? ficha.colorB : ficha.colorA;
     }
 
-    const jugablesMaquina =
-        obtenerFichasJugables(
-            fichasMaquina
-        );
-
-    if (
-        jugablesMaquina.length > 0
-    ) {
-        console.log(
-            "La máquina tiene fichas jugables y no puede pasar"
-        );
-
-        return false;
-    }
-
-    if (
-        fichasPozo.length > 0 &&
-        !maquinaHaRobado
-    ) {
-        console.log(
-            "Todavía quedan fichas en el pozo. La máquina debe robar una ficha"
-        );
-
-        return false;
-    }
-
-    if (
-        comprobarFinPartida() !==
-        null
-    ) {
-        return true;
-    }
-
-    maquinaHaRobado = false;
-
-    turno = "jugador";
-
-    console.log(
-        "La máquina pasa turno"
-    );
-
-    return true;
-}
-
-function valorarJugadaMaquina(
-    ficha,
-    lado
-) {
-    let colorConexion = null;
-    let colorExtremo = null;
-
-    if (
-        lado === "izquierda"
-    ) {
-        colorExtremo =
-            colorExtremoIzquierdo;
-
-        if (
-            ficha.numeroB ===
-            extremoIzquierdo
-        ) {
-            colorConexion =
-                ficha.colorB;
-
-        } else if (
-            ficha.numeroA ===
-            extremoIzquierdo
-        ) {
-            colorConexion =
-                ficha.colorA;
-
-        } else {
-            return -1;
-        }
-
-    } else if (
-        lado === "derecha"
-    ) {
-        colorExtremo =
-            colorExtremoDerecho;
-
-        if (
-            ficha.numeroA ===
-            extremoDerecho
-        ) {
-            colorConexion =
-                ficha.colorA;
-
-        } else if (
-            ficha.numeroB ===
-            extremoDerecho
-        ) {
-            colorConexion =
-                ficha.colorB;
-
-        } else {
-            return -1;
-        }
-
-    } else {
-        return -1;
-    }
-
-    const coincideColor =
-        colorConexion ===
-        colorExtremo;
-
-    const esDoble =
-        ficha.numeroA ===
-        ficha.numeroB;
-
-    let puntuacion =
-        ficha.numeroA +
-        ficha.numeroB;
-
-    if (
-        coincideColor &&
-        esDoble
-    ) {
-        puntuacion += 100;
-
-    } else if (
-        coincideColor
-    ) {
-        puntuacion += 50;
-    }
-
-    if (dificultad === "dificil") {
-        puntuacion +=
-            valorarEstrategiaDificil(
-                ficha,
-                lado
-            );
-    }
-
-    return puntuacion;
+    return ficha.numeroA === extremoDerecho ? ficha.colorA : ficha.colorB;
 }
 
 // Calcula qué número quedaría en el extremo donde se juega.
@@ -1166,12 +477,33 @@ function extremoResultante(ficha, lado) {
         : ficha.numeroA;
 }
 
+function valorarJugadaMaquina(ficha, lado) {
+    const colorExtremo =
+        lado === "izquierda" ? colorExtremoIzquierdo : colorExtremoDerecho;
+
+    const coincideColor = colorDeConexion(ficha, lado) === colorExtremo;
+
+    // Base: quitarse fichas con muchos puntos.
+    let puntuacion = puntosFicha(ficha);
+
+    if (coincideColor && esDoble(ficha)) {
+        puntuacion += 100;
+    } else if (coincideColor) {
+        puntuacion += 50;
+    }
+
+    if (dificultad === "dificil") {
+        puntuacion += valorarEstrategiaDificil(ficha, lado);
+    }
+
+    return puntuacion;
+}
+
 // Modo difícil: además de la puntuación normal, la máquina
 // intenta dejar extremos que el jugador no tiene y quedarse
 // con fichas que pueda seguir jugando después.
 function valorarEstrategiaDificil(ficha, lado) {
-    const nuevoExtremo =
-        extremoResultante(ficha, lado);
+    const nuevoExtremo = extremoResultante(ficha, lado);
 
     let extra = 0;
 
@@ -1180,16 +512,12 @@ function valorarEstrategiaDificil(ficha, lado) {
         extra += 12;
     }
 
-    // Contar cuántas fichas le quedarían a la máquina
-    // que encajan con el nuevo extremo.
+    // +3 por cada ficha que le quedaría y encaja en el nuevo extremo.
     for (const otraFicha of fichasMaquina) {
-        if (otraFicha === ficha) {
-            continue;
-        }
-
         if (
-            otraFicha.numeroA === nuevoExtremo ||
-            otraFicha.numeroB === nuevoExtremo
+            otraFicha !== ficha &&
+            (otraFicha.numeroA === nuevoExtremo ||
+                otraFicha.numeroB === nuevoExtremo)
         ) {
             extra += 3;
         }
@@ -1198,443 +526,147 @@ function valorarEstrategiaDificil(ficha, lado) {
     return extra;
 }
 
-function elegirMejorJugadaMaquina(
-    jugablesMaquina
-) {
-    // Modo fácil: elige una jugada válida al azar,
-    // sin buscar combinaciones de color.
-    if (dificultad === "facil") {
-        const posibles = [];
+function listarJugadasPosibles(jugables) {
+    const posibles = [];
 
-        for (const ficha of jugablesMaquina) {
-            if (puedeJugarIzquierda(ficha)) {
-                posibles.push({ ficha: ficha, lado: "izquierda" });
-            }
-
-            if (puedeJugarDerecha(ficha)) {
-                posibles.push({ ficha: ficha, lado: "derecha" });
-            }
+    for (const ficha of jugables) {
+        if (puedeJugarIzquierda(ficha)) {
+            posibles.push({ ficha: ficha, lado: "izquierda" });
         }
 
-        if (posibles.length === 0) {
-            return null;
-        }
-
-        return posibles[
-            Math.floor(Math.random() * posibles.length)
-        ];
-    }
-
-    let mejorJugada = null;
-    let mejorPuntuacion = -1;
-
-    for (
-        const ficha of jugablesMaquina
-    ) {
+        // Un doble o una ficha que encaja igual en los dos
+        // lados no necesita contarse dos veces.
         if (
-            puedeJugarIzquierda(
-                ficha
-            )
+            puedeJugarDerecha(ficha) &&
+            !(extremoIzquierdo === extremoDerecho && puedeJugarIzquierda(ficha))
         ) {
-            const puntuacionIzquierda =
-                valorarJugadaMaquina(
-                    ficha,
-                    "izquierda"
-                );
-
-            if (
-                puntuacionIzquierda >
-                mejorPuntuacion
-            ) {
-                mejorPuntuacion =
-                    puntuacionIzquierda;
-
-                mejorJugada = {
-                    ficha: ficha,
-                    lado: "izquierda"
-                };
-
-            } else if (
-                puntuacionIzquierda ===
-                    mejorPuntuacion &&
-                Math.random() < 0.5
-            ) {
-                mejorJugada = {
-                    ficha: ficha,
-                    lado: "izquierda"
-                };
-            }
-        }
-
-        if (
-            puedeJugarDerecha(
-                ficha
-            )
-        ) {
-            const puntuacionDerecha =
-                valorarJugadaMaquina(
-                    ficha,
-                    "derecha"
-                );
-
-            if (
-                puntuacionDerecha >
-                mejorPuntuacion
-            ) {
-                mejorPuntuacion =
-                    puntuacionDerecha;
-
-                mejorJugada = {
-                    ficha: ficha,
-                    lado: "derecha"
-                };
-
-            } else if (
-                puntuacionDerecha ===
-                    mejorPuntuacion &&
-                Math.random() < 0.5
-            ) {
-                mejorJugada = {
-                    ficha: ficha,
-                    lado: "derecha"
-                };
-            }
+            posibles.push({ ficha: ficha, lado: "derecha" });
         }
     }
 
-    console.log(
-        "Mejor puntuación de la máquina:",
-        mejorPuntuacion
-    );
-
-    console.log(
-        "Mejor jugada encontrada:",
-        mejorJugada
-    );
-
-    return mejorJugada;
+    return posibles;
 }
 
-function jugarTurnoMaquina() {
-    if (
-        turno !== "maquina"
-    ) {
-        console.log(
-            "Ahora no es el turno de la máquina"
-        );
+function elegirMejorJugadaMaquina(jugables) {
+    const posibles = listarJugadasPosibles(jugables);
 
+    if (posibles.length === 0) {
+        return null;
+    }
+
+    // Modo fácil: una jugada válida al azar.
+    if (dificultad === "facil") {
+        return elementoAleatorio(posibles);
+    }
+
+    // Normal y difícil: la mejor puntuación; si hay empate,
+    // una de las mejores al azar.
+    let mejorPuntuacion = -Infinity;
+    let mejores = [];
+
+    for (const jugada of posibles) {
+        const puntuacion = valorarJugadaMaquina(jugada.ficha, jugada.lado);
+
+        if (puntuacion > mejorPuntuacion) {
+            mejorPuntuacion = puntuacion;
+            mejores = [jugada];
+        } else if (puntuacion === mejorPuntuacion) {
+            mejores.push(jugada);
+        }
+    }
+
+    return elementoAleatorio(mejores);
+}
+
+// La máquina juega su turno completo. Deja en maquinaHaRobado
+// si ha tenido que robar, para que la interfaz lo cuente.
+function jugarTurnoMaquina() {
+    if (turno !== "maquina" || partidaTerminada) {
         return false;
     }
 
     ultimoEfecto = null;
     maquinaHaRobado = false;
 
-    let jugablesMaquina =
-        obtenerFichasJugables(
-            fichasMaquina
-        );
+    let jugables = obtenerFichasJugables(fichasMaquina);
 
-    if (
-        jugablesMaquina.length === 0 &&
-        fichasPozo.length > 0
-    ) {
-        const fichaRobada =
-            robarFicha(
-                fichasMaquina
-            );
-
+    // Sin jugadas: roba una sola ficha, igual que el jugador.
+    if (jugables.length === 0 && fichasPozo.length > 0) {
+        robarFicha(fichasMaquina);
         maquinaHaRobado = true;
-
-        console.log(
-            "La máquina ha robado:",
-            fichaRobada
-        );
-
-        jugablesMaquina =
-            obtenerFichasJugables(
-                fichasMaquina
-            );
+        jugables = obtenerFichasJugables(fichasMaquina);
     }
 
-    if (
-        jugablesMaquina.length === 0
-    ) {
-        console.log(
-            "La máquina no puede jugar"
-        );
+    if (jugables.length === 0) {
+        if (comprobarFinPartida() === null) {
+            turno = "jugador";
+        }
 
-        return pasarTurnoMaquina();
-    }
-
-    const mejorJugada =
-        elegirMejorJugadaMaquina(
-            jugablesMaquina
-        );
-
-    if (
-        mejorJugada === null
-    ) {
-        console.log(
-            "Error: no se encontró ninguna jugada para la máquina"
-        );
-
-        return false;
-    }
-
-    const fichaElegida =
-        mejorJugada.ficha;
-
-    const ladoElegido =
-        mejorJugada.lado;
-
-    console.log(
-        "La máquina ha elegido:",
-        fichaElegida
-    );
-
-    console.log(
-        "Lado elegido:",
-        ladoElegido
-    );
-
-    let coincideColor = false;
-
-    if (
-        ladoElegido === "izquierda"
-    ) {
-        coincideColor =
-            jugarFichaIzquierda(
-                fichaElegida
-            );
-
-        console.log(
-            "La máquina juega a la izquierda"
-        );
-
-    } else if (
-        ladoElegido === "derecha"
-    ) {
-        coincideColor =
-            jugarFichaDerecha(
-                fichaElegida
-            );
-
-        console.log(
-            "La máquina juega a la derecha"
-        );
-    }
-
-    const indiceFicha =
-        fichasMaquina.findIndex(
-            ficha =>
-                ficha === fichaElegida
-        );
-
-    if (
-        indiceFicha !== -1
-    ) {
-        fichasMaquina.splice(
-            indiceFicha,
-            1
-        );
-    }
-
-    maquinaHaRobado = false;
-
-    if (
-        comprobarFinPartida() !==
-        null
-    ) {
         return true;
     }
 
-    aplicarEfectoColor(
-        fichaElegida,
-        "maquina",
-        coincideColor
-    );
+    const jugada = elegirMejorJugadaMaquina(jugables);
+    const coincideColor = jugarEnLado(jugada.ficha, jugada.lado);
 
-    if (
-        ultimoEfecto !== null
-    ) {
-        turno = "maquina";
-    } else {
-        turno = "jugador";
-    }
+    quitarDeMano(fichasMaquina, jugada.ficha);
 
-    console.log(
-        "Coincidencia de color:",
-        coincideColor
-    );
-
-    console.log(
-        "Efecto:",
-        ultimoEfecto
-    );
-
-    console.log(
-        "Turno actual:",
-        turno
-    );
+    terminarJugada(jugada.ficha, "maquina", coincideColor);
 
     return true;
 }
 
-function calcularPuntos(
-    mano
-) {
-    let total = 0;
 
-    for (
-        const ficha of mano
-    ) {
-        total +=
-            ficha.numeroA +
-            ficha.numeroB;
-    }
+/* ---------- Final de la ronda ---------- */
 
-    return total;
+function calcularPuntos(mano) {
+    return mano.reduce((total, ficha) => total + puntosFicha(ficha), 0);
 }
 
 function decidirGanadorPorBloqueo() {
-    const puntosJugador =
-        calcularPuntos(
-            fichasJugador
-        );
+    const puntosJugador = calcularPuntos(fichasJugador);
+    const puntosMaquina = calcularPuntos(fichasMaquina);
 
-    const puntosMaquina =
-        calcularPuntos(
-            fichasMaquina
-        );
-
-    console.log(
-        "Puntos del jugador:",
-        puntosJugador
-    );
-
-    console.log(
-        "Puntos de la máquina:",
-        puntosMaquina
-    );
-
-    if (
-        puntosJugador <
-        puntosMaquina
-    ) {
-        console.log(
-            "Gana el jugador por tener menos puntos"
-        );
-
+    if (puntosJugador < puntosMaquina) {
         return "jugador";
+    }
 
-    } else if (
-        puntosMaquina <
-        puntosJugador
-    ) {
-        console.log(
-            "Gana la máquina por tener menos puntos"
-        );
-
+    if (puntosMaquina < puntosJugador) {
         return "maquina";
-
-    } else {
-        console.log(
-            "Empate"
-        );
-
-        return "empate";
     }
+
+    return "empate";
 }
 
+// Bloqueada: pozo vacío y nadie puede jugar.
 function partidaBloqueada() {
-    if (
-        fichasPozo.length > 0
-    ) {
-        return false;
-    }
-
-    const jugablesJugador =
-        obtenerFichasJugables(
-            fichasJugador
-        );
-
-    const jugablesMaquina =
-        obtenerFichasJugables(
-            fichasMaquina
-        );
-
-    if (
-        jugablesJugador.length === 0 &&
-        jugablesMaquina.length === 0
-    ) {
-        return true;
-    }
-
-    return false;
+    return (
+        fichasPozo.length === 0 &&
+        obtenerFichasJugables(fichasJugador).length === 0 &&
+        obtenerFichasJugables(fichasMaquina).length === 0
+    );
 }
 
+// Devuelve "jugador", "maquina" o "empate" si la ronda
+// ha terminado, o null si sigue.
 function comprobarFinPartida() {
-    if (
-        fichasJugador.length === 0
-    ) {
-        partidaTerminada = true;
-
-        resultadoPartida =
-            "jugador";
-
-        console.log(
-            "El jugador se ha quedado sin fichas"
-        );
-
-        console.log(
-            "Gana el jugador"
-        );
-
+    if (partidaTerminada) {
         return resultadoPartida;
     }
 
-    if (
-        fichasMaquina.length === 0
-    ) {
-        partidaTerminada = true;
-
-        resultadoPartida =
-            "maquina";
-
-        console.log(
-            "La máquina se ha quedado sin fichas"
-        );
-
-        console.log(
-            "Gana la máquina"
-        );
-
-        return resultadoPartida;
+    if (fichasJugador.length === 0) {
+        resultadoPartida = "jugador";
+    } else if (fichasMaquina.length === 0) {
+        resultadoPartida = "maquina";
+    } else if (partidaBloqueada()) {
+        resultadoPartida = decidirGanadorPorBloqueo();
+    } else {
+        return null;
     }
 
-    if (
-        partidaBloqueada()
-    ) {
-        partidaTerminada = true;
+    partidaTerminada = true;
 
-        resultadoPartida =
-            decidirGanadorPorBloqueo();
-
-        console.log(
-            "La partida está bloqueada"
-        );
-
-        console.log(
-            "Resultado:",
-            resultadoPartida
-        );
-
-        return resultadoPartida;
-    }
-
-    return null;
+    return resultadoPartida;
 }
-
 
 // Puntos que gana el ganador de la ronda: la suma de las
 // fichas que le quedan al perdedor (como en el dominó clásico).
@@ -1649,3 +681,5 @@ function puntosGanadosEnRonda() {
 
     return 0;
 }
+
+iniciarRonda();
