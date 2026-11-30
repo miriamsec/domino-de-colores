@@ -103,6 +103,12 @@ Durante la partida, el panel de información muestra los puntos acumulados de ca
 
 Las rondas nuevas empiezan al momento, sin recargar la página ni pasar por el menú principal.
 
+### La ronda no se pierde al recargar
+
+La ronda en juego se guarda en `localStorage` después de cada jugada, robo o pase. Si recargas la página, cierras la pestaña o el móvil la cierra al cambiar de aplicación, al volver la ronda sigue exactamente donde estaba: tus fichas, el tablero, el pozo, de quién es el turno y si ya habías robado. El botón del menú pasa a decir **Continuar ronda**.
+
+Al terminar la ronda o pulsar **Nueva partida**, lo guardado se borra. Si los datos guardados están dañados o no son una ronda válida, se ignoran y se reparte una ronda nueva.
+
 ### Marcador
 
 El juego guarda un marcador con las victorias y derrotas del jugador en `localStorage`, así que se mantiene aunque se recargue la página. Los empates no suman ni victoria ni derrota. Si el navegador bloquea el almacenamiento (por ejemplo, en algunos modos privados), el juego funciona igual, pero no se guarda nada.
@@ -155,7 +161,7 @@ Las reglas del juego tienen pruebas automáticas. Solo hace falta tener [Node.js
 npm test
 ```
 
-Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda y los puntos, y además simulan 9000 rondas completas (3000 por dificultad) para asegurarse de que ninguna se queda atascada ni se pierden fichas.
+Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda, los puntos y que la ronda se recupera bien al recargar, y además simulan 9000 rondas completas (3000 por dificultad) para asegurarse de que ninguna se queda atascada ni se pierden fichas.
 
 ## Estructura del proyecto
 

@@ -198,10 +198,19 @@ function empezarRonda() {
     actualizarBotonNuevaPartida();
     actualizarInterfazVisual();
 
+    // En el menú, "Jugar" pasa a "Continuar ronda" si hay una a medias.
+    const botonJugar = document.querySelector(".pantalla-inicio .boton-jugar");
+
+    if (botonJugar) {
+        botonJugar.textContent = rondaRestaurada ? "Continuar ronda" : "Jugar";
+    }
+
     if (turno === "maquina") {
         ejecutarTurnoMaquinaVisual();
     } else {
-        mostrarMensaje(textoTuTurno());
+        mostrarMensaje(
+            (rondaRestaurada ? "Ronda recuperada. " : "") + textoTuTurno()
+        );
     }
 }
 
@@ -215,6 +224,7 @@ function empezarNuevaPartida() {
 
     limpiarArrastreTactil();
     avanzarRondaSiCorresponde();
+    rondaRestaurada = false;
     iniciarRonda();
     empezarRonda();
 }

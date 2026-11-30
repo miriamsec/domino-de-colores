@@ -828,6 +828,13 @@ function reiniciarPuntos() {
 }
 
 // Al cargar la página (por si se cerró al terminar una ronda).
+// Si los puntos dicen que la ronda ya terminó, lo guardado está
+// desfasado y se reparte una ronda nueva.
+if (rondas.rondaTerminada && rondaRestaurada) {
+    rondaRestaurada = false;
+    iniciarRonda();
+}
+
 avanzarRondaSiCorresponde();
 
 let puntosDeEstaRonda = 0;

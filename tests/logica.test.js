@@ -15,15 +15,18 @@ const codigo = fs.readFileSync(
     "utf8"
 );
 
-// Crea una partida nueva e independiente.
-function crearJuego() {
-    const almacen = {};
+// Crea una partida nueva e independiente. Si se le pasa un
+// almacén ya usado, es como recargar la página con ese localStorage.
+function crearJuego(almacen = {}) {
     const contexto = {
         Math,
         localStorage: {
             getItem: clave => (clave in almacen ? almacen[clave] : null),
             setItem: (clave, valor) => {
                 almacen[clave] = String(valor);
+            },
+            removeItem: clave => {
+                delete almacen[clave];
             }
         }
     };
@@ -319,6 +322,145 @@ prueba("ronda bloqueada con los mismos puntos: empate y nadie suma", () => {
 });
 
 /* ---------------------------------------------------------------- */
+
+console.log("\nRonda guardada al recargar la página");
+
+// Foto del estado para comparar antes y después de "recargar".
+const FOTO = `JSON.stringify({
+    jugador: fichasJugador, maquina: fichasMaquina, pozo: fichasPozo,
+    tablero: tablero, turno: turno, robado: jugadorHaRobado,
+    extremos: [extremoIzquierdo, colorExtremoIzquierdo, extremoDerecho, colorExtremoDerecho],
+    ultima: tablero.indexOf(ultimaFichaColocada),
+    faltan: [...numerosQueFaltanJugador]
+})`;
+
+prueba("al recargar se recupera la ronda exactamente igual", () => {
+    for (let intento = 0; intento < 200; intento++) {
+        const almacen = {};
+        const juego = crearJuego(almacen);
+
+        // Jugar unas cuantas acciones al azar.
+        const acciones = Math.floor(Math.random() * 12);
+
+        for (let i = 0; i < acciones && !juego("partidaTerminada"); i++) {
+            if (juego("turno") === "maquina") {
+                juego("jugarTurnoMaquina()");
+            } else {
+                juego(`(() => {
+                    const jugables = obtenerFichasJugables(fichasJugador);
+                    if (jugables.length > 0) {
+                        const f = jugables[0];
+                        return jugarFichaJugador(f, puedeJugarIzquierda(f) ? "izquierda" : "derecha");
+                    }
+                    return robarFichaJugador() || pasarTurnoJugador();
+                })()`);
+            }
+        }
+
+        if (juego("partidaTerminada")) {
+            continue;
+        }
+
+        const antes = juego(FOTO);
+        const recargado = crearJuego(almacen);
+
+        comprobar(recargado("rondaRestaurada") === true, "no recuperó la ronda");
+        comprobar(recargado(FOTO) === antes, "el estado recuperado es distinto");
+    }
+});
+
+prueba("si ya había robado, al recargar no puede volver a robar", () => {
+    let comprobadas = 0;
+
+    // Se juegan rondas reales hasta encontrar momentos en los que el
+    // jugador ha robado una ficha que no le sirve.
+    for (let intento = 0; intento < 500 && comprobadas < 20; intento++) {
+        const almacen = {};
+        const juego = crearJuego(almacen);
+        let pasos = 0;
+
+        while (!juego("partidaTerminada") && pasos++ < 200) {
+            if (juego("turno") === "maquina") {
+                juego("jugarTurnoMaquina()");
+                continue;
+            }
+
+            const jugables = juego("obtenerFichasJugables(fichasJugador).length");
+
+            if (jugables === 0 && juego("fichasPozo.length") > 0 && !juego("jugadorHaRobado")) {
+                juego("robarFichaJugador()");
+
+                if (juego("obtenerFichasJugables(fichasJugador).length") === 0) {
+                    const recargado = crearJuego(almacen);
+
+                    comprobar(recargado("rondaRestaurada"), "no recuperó la ronda");
+                    comprobar(recargado("jugadorHaRobado") === true, "olvidó que ya había robado");
+                    comprobar(!recargado("robarFichaJugador()"), "dejó robar otra vez tras recargar");
+                    comprobadas++;
+                    break;
+                }
+            }
+
+            juego(`(() => {
+                const jugables = obtenerFichasJugables(fichasJugador);
+                if (jugables.length > 0) {
+                    const f = jugables[0];
+                    return jugarFichaJugador(f, puedeJugarIzquierda(f) ? "izquierda" : "derecha");
+                }
+                return robarFichaJugador() || pasarTurnoJugador();
+            })()`);
+        }
+    }
+
+    comprobar(comprobadas > 0, "no se encontró ningún caso para comprobar");
+});
+
+prueba("una ronda terminada no se recupera: se reparte otra", () => {
+    const almacen = {};
+    const juego = crearJuego(almacen);
+
+    while (!juego("partidaTerminada")) {
+        if (juego("turno") === "maquina") {
+            juego("jugarTurnoMaquina()");
+        } else {
+            juego(`(() => {
+                const jugables = obtenerFichasJugables(fichasJugador);
+                if (jugables.length > 0) {
+                    const f = jugables[0];
+                    return jugarFichaJugador(f, puedeJugarIzquierda(f) ? "izquierda" : "derecha");
+                }
+                return robarFichaJugador() || pasarTurnoJugador();
+            })()`);
+        }
+    }
+
+    comprobar(!("domuno-ronda-en-juego" in almacen), "no borró la ronda terminada");
+
+    const recargado = crearJuego(almacen);
+    comprobar(recargado("rondaRestaurada") === false, "recuperó una ronda terminada");
+    comprobar(recargado("tablero.length") === 1 && !recargado("partidaTerminada"), "no repartió de nuevo");
+});
+
+prueba("datos guardados corruptos o con trampas se ignoran", () => {
+    const corruptos = [
+        "esto no es JSON",
+        JSON.stringify({ turno: "jugador" }),
+        JSON.stringify({
+            jugador: [[6, "red", 6, "red"]], maquina: [], pozo: [],
+            tablero: [[6, "red", 6, "red"]], turno: "jugador"
+        })
+    ];
+
+    for (const dato of corruptos) {
+        const juego = crearJuego({ "domuno-ronda-en-juego": dato });
+
+        comprobar(juego("rondaRestaurada") === false, "aceptó datos malos: " + dato.slice(0, 30));
+        comprobar(
+            juego("fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length") === 28,
+            "no repartió una ronda válida"
+        );
+    }
+});
 
 console.log("\nPartidas completas simuladas");
 

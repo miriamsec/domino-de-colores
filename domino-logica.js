@@ -206,6 +206,144 @@ function iniciarRonda() {
 
     // Quien pone la ficha inicial ya ha jugado: le toca al otro.
     turno = inicio.quien === "jugador" ? "maquina" : "jugador";
+
+    guardarRonda();
+}
+
+
+/* ---------- Guardar la ronda a medias ---------- */
+
+// La ronda en juego se guarda en localStorage después de cada
+// acción. Si se recarga la página (o el móvil la cierra al cambiar
+// de aplicación), se sigue justo donde se dejó.
+const CLAVE_RONDA_GUARDADA = "domuno-ronda-en-juego";
+
+// true si al cargar la página se ha recuperado una ronda a medias.
+let rondaRestaurada = false;
+
+function fichaATexto(ficha) {
+    return [ficha.numeroA, ficha.colorA, ficha.numeroB, ficha.colorB];
+}
+
+function textoAFicha(datos) {
+    return new Ficha(datos[0], datos[1], datos[2], datos[3]);
+}
+
+function guardarRonda() {
+    try {
+        // Una ronda terminada ya no hay que recuperarla.
+        if (partidaTerminada) {
+            localStorage.removeItem(CLAVE_RONDA_GUARDADA);
+            return;
+        }
+
+        localStorage.setItem(CLAVE_RONDA_GUARDADA, JSON.stringify({
+            jugador: fichasJugador.map(fichaATexto),
+            maquina: fichasMaquina.map(fichaATexto),
+            pozo: fichasPozo.map(fichaATexto),
+            tablero: tablero.map(fichaATexto),
+            turno: turno,
+            jugadorHaRobado: jugadorHaRobado,
+            ultimaFicha: tablero.indexOf(ultimaFichaColocada),
+            numerosQueFaltan: [...numerosQueFaltanJugador]
+        }));
+    } catch (error) {
+        // Sin almacenamiento la ronda simplemente no se guarda.
+    }
+}
+
+function borrarRondaGuardada() {
+    try {
+        localStorage.removeItem(CLAVE_RONDA_GUARDADA);
+    } catch (error) {
+        // Nada que borrar.
+    }
+}
+
+// Comprueba que lo guardado es una ronda válida antes de usarlo,
+// por si el dato está corrupto o es de una versión anterior.
+function rondaGuardadaEsValida(datos) {
+    if (!datos || !["jugador", "maquina"].includes(datos.turno)) {
+        return false;
+    }
+
+    const listas = [datos.jugador, datos.maquina, datos.pozo, datos.tablero];
+
+    if (!listas.every(Array.isArray) || datos.tablero.length === 0) {
+        return false;
+    }
+
+    const todas = listas.flat();
+
+    const fichasCorrectas = todas.every(f =>
+        Array.isArray(f) &&
+        Number.isInteger(f[0]) && f[0] >= 0 && f[0] <= 6 &&
+        Number.isInteger(f[2]) && f[2] >= 0 && f[2] <= 6 &&
+        colores.includes(f[1]) && colores.includes(f[3])
+    );
+
+    if (!fichasCorrectas || todas.length !== 28) {
+        return false;
+    }
+
+    const distintas = new Set(
+        todas.map(f => Math.min(f[0], f[2]) + "-" + Math.max(f[0], f[2]))
+    );
+
+    // Las 28 fichas, sin repetir, y una cadena que encaja.
+    return (
+        distintas.size === 28 &&
+        datos.tablero.every((f, i) => i === 0 || datos.tablero[i - 1][2] === f[0])
+    );
+}
+
+// Recupera la ronda guardada. Devuelve true si lo ha conseguido.
+function cargarRondaGuardada() {
+    let datos = null;
+
+    try {
+        datos = JSON.parse(localStorage.getItem(CLAVE_RONDA_GUARDADA));
+    } catch (error) {
+        return false;
+    }
+
+    if (!rondaGuardadaEsValida(datos)) {
+        borrarRondaGuardada();
+        return false;
+    }
+
+    fichasJugador.length = 0;
+    fichasMaquina.length = 0;
+    fichasPozo.length = 0;
+    tablero.length = 0;
+    numerosQueFaltanJugador.clear();
+
+    fichasJugador.push(...datos.jugador.map(textoAFicha));
+    fichasMaquina.push(...datos.maquina.map(textoAFicha));
+    fichasPozo.push(...datos.pozo.map(textoAFicha));
+    tablero.push(...datos.tablero.map(textoAFicha));
+
+    if (Array.isArray(datos.numerosQueFaltan)) {
+        datos.numerosQueFaltan.forEach(n => numerosQueFaltanJugador.add(n));
+    }
+
+    const primera = tablero[0];
+    const ultima = tablero[tablero.length - 1];
+
+    extremoIzquierdo = primera.numeroA;
+    colorExtremoIzquierdo = primera.colorA;
+    extremoDerecho = ultima.numeroB;
+    colorExtremoDerecho = ultima.colorB;
+
+    turno = datos.turno;
+    jugadorHaRobado = Boolean(datos.jugadorHaRobado);
+    maquinaHaRobado = false;
+    partidaTerminada = false;
+    resultadoPartida = null;
+    ultimoEfecto = null;
+    ultimaFichaColocada = tablero[datos.ultimaFicha] || null;
+
+    return true;
 }
 
 
@@ -402,6 +540,7 @@ function jugarFichaJugador(ficha, lado) {
     jugadorHaRobado = false;
 
     terminarJugada(ficha, "jugador", coincideColor);
+    guardarRonda();
 
     return true;
 }
@@ -426,6 +565,7 @@ function robarFichaJugador() {
 
     robarFicha(fichasJugador);
     jugadorHaRobado = true;
+    guardarRonda();
 
     return true;
 }
@@ -442,12 +582,12 @@ function pasarTurnoJugador() {
         return false;
     }
 
-    if (comprobarFinPartida() !== null) {
-        return true;
+    if (comprobarFinPartida() === null) {
+        jugadorHaRobado = false;
+        turno = "maquina";
     }
 
-    jugadorHaRobado = false;
-    turno = "maquina";
+    guardarRonda();
 
     return true;
 }
@@ -602,6 +742,8 @@ function jugarTurnoMaquina() {
             turno = "jugador";
         }
 
+        guardarRonda();
+
         return true;
     }
 
@@ -611,6 +753,7 @@ function jugarTurnoMaquina() {
     quitarDeMano(fichasMaquina, jugada.ficha);
 
     terminarJugada(jugada.ficha, "maquina", coincideColor);
+    guardarRonda();
 
     return true;
 }
@@ -682,4 +825,9 @@ function puntosGanadosEnRonda() {
     return 0;
 }
 
-iniciarRonda();
+// Al cargar: se sigue la ronda guardada o se reparte una nueva.
+rondaRestaurada = cargarRondaGuardada();
+
+if (!rondaRestaurada) {
+    iniciarRonda();
+}
