@@ -18,7 +18,14 @@ La primera ficha se coloca automáticamente.
 
 Para decidir quién empieza, primero se compara el doble más alto que tenga cada uno. Si hace falta, se compara la ficha con mayor suma de puntos y, si todavía hay empate, se decide al azar.
 
-Durante el turno del jugador se puede seleccionar una ficha y elegir si se quiere colocar a la izquierda o a la derecha del tablero.
+Durante el turno del jugador, las fichas se colocan arrastrándolas hasta uno de los dos extremos del tablero. Al coger una ficha, el extremo donde encaja se ilumina en verde y el que no, en rojo.
+
+También se puede jugar de otras formas:
+
+- Tocar la ficha y después tocar el extremo (cómodo en móvil).
+- Arrastrar con el dedo en pantallas táctiles.
+- Hacer doble clic en la ficha: si solo encaja en un lado, se coloca sola.
+- Con teclado: Tab para elegir ficha y las flechas ← → para jugarla en ese extremo.
 
 Para poder colocarla, uno de sus números tiene que coincidir con el número del extremo correspondiente.
 
@@ -89,6 +96,22 @@ En ese caso se suman los puntos de las fichas que le quedan a cada uno.
 - Gana quien tenga menos puntos.
 - Si los dos tienen la misma cantidad de puntos, la partida termina en empate.
 
+Partidas a 100 puntos
+
+Cada ronda, quien gana suma los puntos de las fichas que le quedan al rival. Gana la partida el primero que llegue a 100 puntos. Al terminar una ronda aparece el botón Siguiente ronda, que conserva los puntos. El botón Nueva partida, a mitad de ronda, empieza de cero (pide confirmación).
+
+Dificultad de la máquina
+
+Desde los controles se puede elegir la dificultad, que se guarda para la próxima vez:
+
+- Fácil: la máquina juega una ficha válida al azar.
+- Normal: busca combinaciones de color y se quita las fichas con más puntos.
+- Difícil: además, recuerda qué números no tiene el jugador (cuando le ha tocado robar) e intenta dejarle esos extremos, y se guarda fichas que pueda seguir jugando.
+
+Sonidos y animaciones
+
+Los sonidos se generan con la Web Audio API, sin archivos de audio: colocar ficha, robar, combos de color, victoria y derrota. Se pueden quitar con el botón Sonido. Los combos de color muestran un cartel y un destello de colores en el tablero, la última ficha colocada se resalta y al ganar sale confeti.
+
 Marcador
 
 El juego guarda un marcador con las victorias y derrotas del jugador.
@@ -143,7 +166,9 @@ Estructura del proyecto
 - styles.css: contiene los estilos, animaciones, diseño responsive, fichas y tablero.
 - domino-logica.js: contiene la creación de fichas, las reglas de la partida, los turnos y el final del juego.
 - domino-interfaz.js: se encarga de mostrar las fichas, actualizar la pantalla, enseñar mensajes y gestionar el marcador.
-- domino-controles.js: controla los botones y las acciones del jugador.
+- domino-controles.js: controla los botones y las acciones del jugador. Contiene jugarFichaEnLado(), la función que usan todas las formas de colocar una ficha.
+- domino-arrastre.js: arrastrar y soltar con ratón (HTML Drag and Drop API), con el dedo (Pointer Events), con toques y con teclado.
+- domino-sonidos.js: sonidos del juego generados con la Web Audio API.
 - fondo-madera.png: textura utilizada en el diseño del tablero.
 - fondonegro.png: fondo utilizado en la zona central del tablero.
 - inicio nuevo/logo-domuno.png: logo principal del juego.
@@ -156,6 +181,9 @@ Tecnologías utilizadas
 - JavaScript
 - DOM
 - localStorage
+- HTML Drag and Drop API
+- Pointer Events
+- Web Audio API
 
 Funcionalidades principales
 
@@ -184,3 +212,8 @@ Funcionalidades principales
 23. Nueva partida sin volver al menú principal.
 24. Diseño adaptable a ordenador, tablet y móvil.
 25. Animaciones y tiempos visuales para hacer la partida más agradable.
+26. Arrastrar y soltar fichas a los extremos del tablero (ratón y táctil).
+27. Jugar también tocando la ficha y el extremo, con doble clic o con teclado.
+28. Tres niveles de dificultad para la máquina.
+29. Partidas a 100 puntos por rondas.
+30. Sonidos y animaciones de combos, fichas colocadas y victoria.

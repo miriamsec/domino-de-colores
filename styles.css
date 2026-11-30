@@ -1369,7 +1369,7 @@ button:active,
 }
 
 
-.cadena-fichas .ficha:last-child {
+.cadena-fichas .ficha.recien-colocada {
 
     animation:
 
@@ -3340,5 +3340,266 @@ button:active,
 
         font-size:
             0.68rem;
+    }
+}
+
+
+/*
+   ARRASTRAR Y SOLTAR
+   Clases que añade y quita domino-arrastre.js
+*/
+
+/* Las fichas de la mano no deben hacer scroll ni seleccionar
+   texto al arrastrarlas con el dedo. */
+.fichas-jugador .ficha {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.fichas-jugador .ficha[draggable="true"] {
+    cursor: grab;
+}
+
+.fichas-jugador .ficha[draggable="true"]:active {
+    cursor: grabbing;
+}
+
+.fichas-jugador .ficha:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* La ficha mientras se arrastra: se queda medio transparente
+   en la mano para que se vea de dónde ha salido. */
+.fichas-jugador .ficha.ficha--arrastrando {
+    opacity: 0.35;
+    transform: scale(0.96) rotate(-3deg);
+    animation: none;
+}
+
+/* Copia de la ficha que sigue al dedo en pantallas táctiles. */
+.ficha-fantasma {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    transform: translate(-50%, -60%) rotate(-6deg) scale(1.1);
+    opacity: 0.9;
+    animation: none;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Huecos de los extremos del tablero (zonas soltables).
+   Ocupan siempre el mismo sitio para que las fichas no salten. */
+.extremo-tablero {
+    flex-shrink: 0;
+    width: var(--ficha-alto);
+    height: var(--ficha-ancho);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 2px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.75);
+    font-family: "Fredoka", sans-serif;
+    font-size: clamp(0.7rem, 1.6vh, 1rem);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.extremo-flecha {
+    font-size: 0.75em;
+    opacity: 0.8;
+}
+
+.extremo-numero {
+    font-weight: 700;
+}
+
+/* Turno del jugador: los huecos se ven un poco. */
+.extremo-tablero.extremo--visible {
+    opacity: 0.45;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+/* Hay una ficha elegida o arrastrándose y encaja aquí. */
+.extremo-tablero.extremo--visible.extremo--valido {
+    opacity: 1;
+    border-color: var(--neon-esmeralda);
+    background: rgba(55, 230, 164, 0.15);
+    color: var(--neon-esmeralda);
+    box-shadow: 0 0 14px var(--neon-esmeralda-suave);
+    animation: latido-extremo 1.2s ease-in-out infinite;
+}
+
+/* Hay una ficha elegida pero NO encaja aquí. */
+.extremo-tablero.extremo--visible.extremo--invalido {
+    opacity: 0.3;
+    border-color: rgba(255, 90, 90, 0.6);
+    cursor: not-allowed;
+}
+
+/* La ficha está justo encima del hueco. */
+.extremo-tablero.extremo--valido.extremo--sobre-ella {
+    background: rgba(55, 230, 164, 0.35);
+    transform: scale(1.12);
+}
+
+.extremo-tablero.extremo--invalido.extremo--sobre-ella {
+    background: rgba(255, 90, 90, 0.2);
+}
+
+@keyframes latido-extremo {
+    0%, 100% { box-shadow: 0 0 6px var(--neon-esmeralda-suave); }
+    50% { box-shadow: 0 0 18px var(--neon-esmeralda); }
+}
+
+/* Mientras se arrastra, que no se seleccione texto en la página. */
+body.arrastrando-ficha {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+
+/*
+   ANIMACIONES
+*/
+
+/* Ficha recién colocada en el tablero (en cualquier lado). */
+@keyframes recien-colocada {
+    0% {
+        transform: scale(1.35);
+        box-shadow: 0 0 0 4px var(--oro-suave), 0 0 22px var(--oro);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+}
+
+/* Cartel de combo de color. */
+.aviso-efecto {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    transform: translate(-50%, -50%);
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e53935, #fdd835, #43a047, #1e88e5);
+    color: #ffffff;
+    font-family: "Fredoka", sans-serif;
+    font-size: clamp(1.2rem, 4vh, 2.2rem);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    white-space: nowrap;
+    animation: aviso-efecto 1.6s ease-out forwards;
+}
+
+@keyframes aviso-efecto {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-8deg); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(2deg); }
+    30% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -80%) scale(1); }
+}
+
+/* Destello de colores en el borde del tablero. */
+.tablero-central.tablero--combo {
+    animation: borde-combo 0.8s linear 2;
+}
+
+@keyframes borde-combo {
+    0% { border-color: #e53935; }
+    25% { border-color: #fdd835; }
+    50% { border-color: #43a047; }
+    75% { border-color: #1e88e5; }
+    100% { border-color: #e53935; }
+}
+
+/* Confeti de victoria. */
+.confeti {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.confeti span {
+    position: absolute;
+    top: -20px;
+    width: 9px;
+    height: 14px;
+    border-radius: 2px;
+    animation-name: caer-confeti;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@keyframes caer-confeti {
+    to {
+        top: 105%;
+        transform: rotate(720deg) translateX(40px);
+    }
+}
+
+
+/*
+   CONTROLES NUEVOS: dificultad y sonido
+*/
+
+.selector-dificultad select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding-right: 2px;
+}
+
+.selector-dificultad select option {
+    background: #2e1a0e;
+    color: var(--texto-claro);
+}
+
+.selector-dificultad:focus-within {
+    outline: 2px solid var(--oro-suave);
+    outline-offset: 2px;
+}
+
+
+/*
+   RESULTADO: puntos de la ronda
+*/
+
+.resultado-partida .resultado-puntos {
+    font-size: 0.9rem;
+    color: var(--oro-suave);
+}
+
+.resultado-partida #btn-siguiente-ronda {
+    margin-top: 14px;
+    padding: 10px 22px;
+    font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .extremo-tablero.extremo--visible.extremo--valido,
+    .aviso-efecto,
+    .tablero-central.tablero--combo,
+    .cadena-fichas .ficha.recien-colocada {
+        animation: none;
     }
 }

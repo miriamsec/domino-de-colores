@@ -423,6 +423,49 @@ let ultimoEfecto = null;
 let jugadorHaRobado = false;
 let maquinaHaRobado = false;
 
+// Última ficha que se ha puesto en el tablero (de quien sea).
+// La interfaz la usa para animarla en el lado correcto.
+let ultimaFichaColocada = null;
+
+// Números que el jugador NO tiene: cada vez que el jugador
+// tiene que robar, es porque no le sirve ningún extremo.
+// La máquina en modo difícil usa esta pista.
+const numerosQueFaltanJugador = new Set();
+
+// Dificultad de la máquina: "facil", "normal" o "dificil".
+// Se guarda en localStorage para recordarla entre partidas.
+const CLAVE_DIFICULTAD = "domuno-dificultad";
+
+let dificultad = "normal";
+
+try {
+    const dificultadGuardada =
+        localStorage.getItem(CLAVE_DIFICULTAD);
+
+    if (
+        dificultadGuardada === "facil" ||
+        dificultadGuardada === "normal" ||
+        dificultadGuardada === "dificil"
+    ) {
+        dificultad = dificultadGuardada;
+    }
+} catch (error) {
+    // Si el navegador bloquea localStorage, se queda en "normal".
+}
+
+function cambiarDificultad(nuevaDificultad) {
+    dificultad = nuevaDificultad;
+
+    try {
+        localStorage.setItem(
+            CLAVE_DIFICULTAD,
+            nuevaDificultad
+        );
+    } catch (error) {
+        // No pasa nada si no se puede guardar.
+    }
+}
+
 let extremoIzquierdo =
     tablero[0].numeroA;
 
@@ -506,6 +549,8 @@ function jugarFichaDerecha(
             ficha
         );
 
+        ultimaFichaColocada = ficha;
+
         extremoDerecho =
             ficha.numeroB;
 
@@ -529,6 +574,8 @@ function jugarFichaDerecha(
         tablero.push(
             ficha
         );
+
+        ultimaFichaColocada = ficha;
 
         extremoDerecho =
             ficha.numeroB;
@@ -557,6 +604,8 @@ function jugarFichaIzquierda(
             ficha
         );
 
+        ultimaFichaColocada = ficha;
+
         extremoIzquierdo =
             ficha.numeroA;
 
@@ -580,6 +629,8 @@ function jugarFichaIzquierda(
         tablero.unshift(
             ficha
         );
+
+        ultimaFichaColocada = ficha;
 
         extremoIzquierdo =
             ficha.numeroA;
@@ -860,6 +911,11 @@ function robarFichaJugador() {
         return false;
     }
 
+    // Si el jugador roba es porque no tiene ningún número
+    // de los extremos. Lo apuntamos para la máquina difícil.
+    numerosQueFaltanJugador.add(extremoIzquierdo);
+    numerosQueFaltanJugador.add(extremoDerecho);
+
     const fichaRobada =
         robarFicha(
             fichasJugador
@@ -1086,12 +1142,89 @@ function valorarJugadaMaquina(
         puntuacion += 50;
     }
 
+    if (dificultad === "dificil") {
+        puntuacion +=
+            valorarEstrategiaDificil(
+                ficha,
+                lado
+            );
+    }
+
     return puntuacion;
+}
+
+// Calcula qué número quedaría en el extremo donde se juega.
+function extremoResultante(ficha, lado) {
+    if (lado === "izquierda") {
+        return ficha.numeroB === extremoIzquierdo
+            ? ficha.numeroA
+            : ficha.numeroB;
+    }
+
+    return ficha.numeroA === extremoDerecho
+        ? ficha.numeroB
+        : ficha.numeroA;
+}
+
+// Modo difícil: además de la puntuación normal, la máquina
+// intenta dejar extremos que el jugador no tiene y quedarse
+// con fichas que pueda seguir jugando después.
+function valorarEstrategiaDificil(ficha, lado) {
+    const nuevoExtremo =
+        extremoResultante(ficha, lado);
+
+    let extra = 0;
+
+    // Dejar un número que el jugador no tiene: muy bueno.
+    if (numerosQueFaltanJugador.has(nuevoExtremo)) {
+        extra += 12;
+    }
+
+    // Contar cuántas fichas le quedarían a la máquina
+    // que encajan con el nuevo extremo.
+    for (const otraFicha of fichasMaquina) {
+        if (otraFicha === ficha) {
+            continue;
+        }
+
+        if (
+            otraFicha.numeroA === nuevoExtremo ||
+            otraFicha.numeroB === nuevoExtremo
+        ) {
+            extra += 3;
+        }
+    }
+
+    return extra;
 }
 
 function elegirMejorJugadaMaquina(
     jugablesMaquina
 ) {
+    // Modo fácil: elige una jugada válida al azar,
+    // sin buscar combinaciones de color.
+    if (dificultad === "facil") {
+        const posibles = [];
+
+        for (const ficha of jugablesMaquina) {
+            if (puedeJugarIzquierda(ficha)) {
+                posibles.push({ ficha: ficha, lado: "izquierda" });
+            }
+
+            if (puedeJugarDerecha(ficha)) {
+                posibles.push({ ficha: ficha, lado: "derecha" });
+            }
+        }
+
+        if (posibles.length === 0) {
+            return null;
+        }
+
+        return posibles[
+            Math.floor(Math.random() * posibles.length)
+        ];
+    }
+
     let mejorJugada = null;
     let mejorPuntuacion = -1;
 
@@ -1500,4 +1633,19 @@ function comprobarFinPartida() {
     }
 
     return null;
+}
+
+
+// Puntos que gana el ganador de la ronda: la suma de las
+// fichas que le quedan al perdedor (como en el dominó clásico).
+function puntosGanadosEnRonda() {
+    if (resultadoPartida === "jugador") {
+        return calcularPuntos(fichasMaquina);
+    }
+
+    if (resultadoPartida === "maquina") {
+        return calcularPuntos(fichasJugador);
+    }
+
+    return 0;
 }

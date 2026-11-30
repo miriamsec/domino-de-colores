@@ -159,10 +159,16 @@
 
 
             <ul>
-
+                <li>
+                    <strong>Cómo jugar una ficha:</strong>
+                    arrástrala hasta uno de los dos extremos
+                    del tablero. También puedes tocar la ficha
+                    y después el extremo, hacer doble clic si solo
+                    encaja en un lado, o usar el teclado
+                    (Tab para elegir, ← → para jugar).
+                </li>
 
                 <li>
-
                     El juego utiliza las 28 fichas
                     tradicionales del dominó doble-seis.
 
@@ -255,10 +261,14 @@
                     Si ambos jugadores tienen
                     la misma cantidad de puntos,
                     la partida termina en empate.
-
                 </li>
 
-
+                <li>
+                    Quien gana una ronda suma los puntos
+                    de las fichas que le quedan al rival.
+                    Gana la partida el primero en llegar
+                    a <strong>100 puntos</strong>.
+                </li>
             </ul>
 
 
@@ -412,26 +422,7 @@
                             <div class="controles-botones">
 
 
-                                <button type="button" id="btn-izquierda">
 
-                                    <span class="boton-icono">
-                                        &#8592;
-                                    </span>
-
-                                    Izquierda
-
-                                </button>
-
-
-                                <button type="button" id="btn-derecha">
-
-                                    <span class="boton-icono">
-                                        &#8594;
-                                    </span>
-
-                                    Derecha
-
-                                </button>
 
 
                                 <button type="button" id="btn-robar">
@@ -461,9 +452,23 @@
                                     <span class="boton-icono">
                                         &#10003;
                                     </span>
+                                    <span class="texto-boton">Nueva partida</span>
+                                </button>
 
-                                    Nueva partida
+                                <label class="selector-dificultad">
+                                    <span class="boton-icono">
+                                        &#9881;
+                                    </span>
+                                    <select id="select-dificultad" aria-label="Dificultad de la máquina">
+                                        <option value="facil">Máquina fácil</option>
+                                        <option value="normal">Máquina normal</option>
+                                        <option value="dificil">Máquina difícil</option>
+                                    </select>
+                                </label>
 
+                                <button type="button" id="btn-sonido" aria-pressed="true">
+                                    <span class="boton-icono">🔊</span>
+                                    <span class="texto-boton">Sonido</span>
                                 </button>
 
 
@@ -559,11 +564,18 @@
 
 
                     <p>
-
                         Victorias / Derrotas:
-
                         <span id="info-marcador"></span>
+                    </p>
 
+                    <p>
+                        Ronda:
+                        <span id="info-ronda"></span>
+                    </p>
+
+                    <p>
+                        Puntos (a 100):
+                        <span id="info-puntos"></span>
                     </p>
 
 
@@ -681,12 +693,17 @@
 
 
                 <p>
-
                     Perdedor:
-
                     <strong id="resultado-perdedor"></strong>
-
                 </p>
+
+                <p id="resultado-ronda" class="resultado-puntos"></p>
+
+                <p id="resultado-total" class="resultado-puntos"></p>
+
+                <button type="button" id="btn-siguiente-ronda" class="boton-principal">
+                    Siguiente ronda
+                </button>
 
 
             </section>
@@ -699,6 +716,10 @@
 
 
     <script src="domino-logica.js"></script>
+
+    <script src="domino-sonidos.js"></script>
+
+    <script src="domino-arrastre.js"></script>
 
     <script src="domino-interfaz.js"></script>
 

@@ -1,93 +1,61 @@
-const botonIzquierda =
-    document.querySelector("#btn-izquierda");
+/*
+   JUGAR UNA FICHA
+   Esta función la usan el arrastre, los toques en los extremos,
+   el doble clic y las flechas del teclado (ver domino-arrastre.js).
+*/
+function jugarFichaEnLado(ficha, lado) {
+    if (partidaTerminada) {
+        return false;
+    }
 
-botonIzquierda.addEventListener("click", function () {
-
-    if (fichaSeleccionada === null) {
+    if (turno !== "jugador") {
         mostrarMensaje(
-            "Selecciona una ficha antes de elegir un lado."
+            "Espera a que termine el turno de la máquina."
         );
-        return;
+        return false;
     }
 
     const jugadaCorrecta =
         jugarFichaJugador(
-            fichaSeleccionada,
-            "izquierda"
+            ficha,
+            lado
         );
 
-    if (jugadaCorrecta) {
-        fichaSeleccionada = null;
+    if (!jugadaCorrecta) {
+        sonidoError();
 
-        actualizarInterfazVisual();
-
-        if (partidaTerminada) {
-            mostrarMensajeResultado();
-            return;
-        }
-
-        if (turno === "jugador") {
-            mostrarMensajeEfecto();
-            activarControlesJugador();
-            return;
-        }
-
-        if (turno === "maquina") {
-            ejecutarTurnoMaquinaVisual();
-        }
-
-    } else {
         mostrarMensaje(
-            "Esa ficha no encaja en el extremo izquierdo."
+            lado === "izquierda"
+                ? "Esa ficha no encaja en el extremo izquierdo."
+                : "Esa ficha no encaja en el extremo derecho."
         );
-    }
-});
 
-
-const botonDerecha =
-    document.querySelector("#btn-derecha");
-
-botonDerecha.addEventListener("click", function () {
-
-    if (fichaSeleccionada === null) {
-        mostrarMensaje(
-            "Selecciona una ficha antes de elegir un lado."
-        );
-        return;
+        return false;
     }
 
-    const jugadaCorrecta =
-        jugarFichaJugador(
-            fichaSeleccionada,
-            "derecha"
-        );
+    fichaSeleccionada = null;
 
-    if (jugadaCorrecta) {
-        fichaSeleccionada = null;
+    actualizarInterfazVisual();
+    sonidoColocar();
 
-        actualizarInterfazVisual();
-
-        if (partidaTerminada) {
-            mostrarMensajeResultado();
-            return;
-        }
-
-        if (turno === "jugador") {
-            mostrarMensajeEfecto();
-            activarControlesJugador();
-            return;
-        }
-
-        if (turno === "maquina") {
-            ejecutarTurnoMaquinaVisual();
-        }
-
-    } else {
-        mostrarMensaje(
-            "Esa ficha no encaja en el extremo derecho."
-        );
+    if (partidaTerminada) {
+        mostrarMensajeResultado();
+        return true;
     }
-});
+
+    if (turno === "jugador") {
+        mostrarMensajeEfecto();
+        mostrarAnimacionEfecto(ultimoEfecto);
+        activarControlesJugador();
+        return true;
+    }
+
+    if (turno === "maquina") {
+        ejecutarTurnoMaquinaVisual();
+    }
+
+    return true;
+}
 
 
 const botonRobar =
@@ -102,6 +70,7 @@ botonRobar.addEventListener("click", function () {
         fichaSeleccionada = null;
 
         actualizarInterfazVisual();
+        sonidoRobar();
 
         const jugablesJugador =
             obtenerFichasJugables(
@@ -110,7 +79,7 @@ botonRobar.addEventListener("click", function () {
 
         if (jugablesJugador.length > 0) {
             mostrarMensaje(
-                "Has robado una ficha jugable. Selecciónala y juega."
+                "Has robado una ficha que encaja. Arrástrala al tablero."
             );
 
         } else {
@@ -219,17 +188,54 @@ if (
 
 } else {
     mostrarMensaje(
-        "Tu turno. Selecciona una ficha."
+        "Tu turno: arrastra una ficha a un extremo del tablero."
     );
 
     activarControlesJugador();
+}
+
+function empezarNuevaPartida() {
+    location.href =
+        location.pathname +
+        "?jugando=1";
 }
 
 const botonNuevaPartida =
     document.querySelector("#btn-nueva-partida");
 
 botonNuevaPartida.addEventListener("click", function () {
-    location.href =
-        location.pathname +
-        "?jugando=1";
+    // Si la ronda ha terminado, el botón pasa a la siguiente ronda
+    // (los puntos se conservan).
+    if (partidaTerminada) {
+        empezarNuevaPartida();
+        return;
+    }
+
+    // A mitad de ronda: empezar de cero borra los puntos.
+    const hayPuntos =
+        rondas.jugador > 0 ||
+        rondas.maquina > 0 ||
+        rondas.ronda > 1;
+
+    if (
+        hayPuntos &&
+        !confirm("¿Empezar una partida nueva? Se perderán los puntos acumulados.")
+    ) {
+        return;
+    }
+
+    rondas.jugador = 0;
+    rondas.maquina = 0;
+    rondas.ronda = 1;
+    rondas.rondaTerminada = false;
+    guardarRondas();
+
+    empezarNuevaPartida();
 });
+
+const botonSiguienteRonda =
+    document.querySelector("#btn-siguiente-ronda");
+
+if (botonSiguienteRonda) {
+    botonSiguienteRonda.addEventListener("click", empezarNuevaPartida);
+}
