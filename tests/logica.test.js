@@ -462,6 +462,118 @@ prueba("datos guardados corruptos o con trampas se ignoran", () => {
     }
 });
 
+console.log("\nModo 2 jugadores");
+
+prueba("contra la máquina, una persona no puede mover las fichas del lado de la máquina", () => {
+    const juego = crearJuego();
+
+    prepararMesa(juego, {
+        tablero: [3, "red", 4, "blue"],
+        jugador: [[1, "green", 2, "yellow"]],
+        maquina: [[4, "green", 5, "yellow"], [6, "red", 6, "red"]],
+        pozo: [[0, "red", 0, "red"]],
+        turno: "maquina"
+    });
+
+    comprobar(juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === false, "ha podido jugar por la máquina");
+    comprobar(juego(`robarFichaDe("maquina")`) === false, "ha podido robar por la máquina");
+});
+
+prueba("con 2 jugadores, el Jugador 2 juega, roba y pasa como el Jugador 1", () => {
+    const juego = crearJuego();
+    juego(`cambiarModo("dos")`);
+
+    prepararMesa(juego, {
+        tablero: [3, "red", 4, "blue"],
+        jugador: [[1, "green", 2, "yellow"]],
+        maquina: [[4, "green", 5, "yellow"], [5, "red", 6, "green"]],
+        pozo: [[0, "red", 0, "red"]],
+        turno: "maquina"
+    });
+
+    comprobar(juego(`jugarFicha("jugador", fichasJugador[0], "derecha")`) === false, "el Jugador 1 ha jugado fuera de su turno");
+    comprobar(juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === true, "el Jugador 2 no puede jugar");
+    comprobar(juego("turno") === "jugador", "el turno no pasa al Jugador 1");
+    comprobar(juego("extremoDerecho") === 5, "la ficha no se ha colocado bien");
+
+    // El Jugador 1 no tiene jugada: roba (un 0|0 que no sirve) y pasa.
+    comprobar(juego(`robarFichaDe("jugador")`) === true, "el Jugador 1 no puede robar");
+    comprobar(juego(`pasarTurnoDe("jugador")`) === true, "el Jugador 1 no puede pasar");
+    comprobar(juego("turno") === "maquina", "el turno no vuelve al Jugador 2");
+
+    // El Jugador 2 tiene una ficha que encaja: no puede pasar.
+    comprobar(juego(`pasarTurnoDe("maquina")`) === false, "el Jugador 2 ha pasado teniendo jugada");
+});
+
+prueba("con 2 jugadores, el efecto de color también hace repetir al Jugador 2", () => {
+    const juego = crearJuego();
+    juego(`cambiarModo("dos")`);
+
+    prepararMesa(juego, {
+        tablero: [3, "red", 4, "blue"],
+        jugador: [[1, "green", 2, "yellow"], [0, "red", 1, "red"]],
+        maquina: [[4, "blue", 5, "yellow"], [5, "green", 6, "red"]],
+        pozo: [],
+        turno: "maquina"
+    });
+
+    comprobar(juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === true, "no se pudo jugar");
+    comprobar(juego("ultimoEfecto && ultimoEfecto.tipo") === "bloqueo", "no hay bloqueo");
+    comprobar(juego("turno") === "maquina", "el Jugador 2 no repite");
+});
+
+prueba("una ronda guardada de un modo no se recupera en el otro", () => {
+    const almacen = {};
+    const juego = crearJuego(almacen);
+    juego(`cambiarModo("dos")`);
+    juego("iniciarRonda()");
+
+    // Misma memoria, pero contra la máquina: se reparte de nuevo.
+    almacen["domuno-modo"] = "maquina";
+    const otro = crearJuego(almacen);
+    comprobar(otro("rondaRestaurada") === false, "se ha recuperado una ronda de 2 jugadores contra la máquina");
+
+    // Y en modo 2 jugadores sí se recupera.
+    const juegoDos = crearJuego(almacen);
+    juegoDos(`cambiarModo("dos")`);
+    juegoDos("iniciarRonda()");
+    const enMesa = juegoDos("tablero.length");
+    const recuperado = crearJuego(almacen);
+    comprobar(recuperado("modoJuego") === "dos", "no recuerda el modo");
+    comprobar(recuperado("rondaRestaurada") === true, "no se recupera la ronda de 2 jugadores");
+    comprobar(recuperado("tablero.length") === enMesa, "la ronda recuperada es distinta");
+});
+
+prueba("300 rondas completas a 2 jugadores sin errores", () => {
+    for (let ronda = 0; ronda < 300; ronda++) {
+        const juego = crearJuego();
+        juego(`cambiarModo("dos"); iniciarRonda();`);
+
+        for (let paso = 0; paso < 500 && !juego("partidaTerminada"); paso++) {
+            const ok = juego(`(() => {
+                const quien = turno;
+                const jugables = obtenerFichasJugables(manoDe(quien));
+                if (jugables.length > 0) {
+                    const f = jugables[Math.floor(Math.random() * jugables.length)];
+                    return jugarFicha(quien, f, puedeJugarIzquierda(f) ? "izquierda" : "derecha");
+                }
+                if (fichasPozo.length > 0 && !haRobadoEsteTurno(quien)) {
+                    return robarFichaDe(quien);
+                }
+                return pasarTurnoDe(quien);
+            })()`);
+
+            comprobar(ok, "un jugador no pudo hacer una acción válida");
+        }
+
+        comprobar(juego("partidaTerminada"), "una ronda no ha terminado");
+        comprobar(
+            juego("fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length") === 28,
+            "se han perdido o duplicado fichas"
+        );
+    }
+});
+
 console.log("\nPartidas completas simuladas");
 
 prueba("3000 rondas por dificultad sin errores ni rondas infinitas", () => {

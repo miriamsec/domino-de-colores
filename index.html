@@ -49,7 +49,7 @@
         <header class="cabecera-inicio">
 
 
-            <img src="inicio nuevo/logo-domuno.png" alt="DomUno" class="logo-inicio">
+            <img src="inicio nuevo/logo-domuno.webp" alt="DomUno" class="logo-inicio">
 
 
             <p class="subtitulo-inicio">
@@ -63,6 +63,16 @@
 
 
         <nav class="menu-botones">
+
+            <div class="selector-modo" role="group" aria-label="Modo de juego">
+                <button type="button" class="opcion-modo" data-modo="maquina" aria-pressed="true" title="Juegas contra la máquina">
+                    🤖 1 jugador
+                </button>
+                <button type="button" class="opcion-modo" data-modo="dos" aria-pressed="false" title="Dos personas en el mismo dispositivo, por turnos">
+                    👥 2 jugadores
+                </button>
+            </div>
+
 
 
             <label for="check-juego" class="boton-menu boton-jugar">
@@ -106,7 +116,7 @@
 
             ¡Gracias por jugar a
 
-            <img src="inicio nuevo/logo-domuno.png" alt="DomUno" class="logo-salida-inline">
+            <img src="inicio nuevo/logo-domuno.webp" alt="DomUno" class="logo-salida-inline">
 
             !
 
@@ -143,6 +153,14 @@
                     y después el extremo, hacer doble clic si solo
                     encaja en un lado, o usar el teclado
                     (Tab para elegir, ← → para jugar).
+                </li>
+
+                <li>
+                    <strong>Modo 2 jugadores:</strong>
+                    elígelo en el menú de inicio. Se juega por turnos
+                    en el mismo dispositivo y, entre turno y turno,
+                    una pantalla tapa las fichas para que el otro
+                    no las vea.
                 </li>
 
                 <li>
@@ -307,7 +325,7 @@
 
             <h1>
 
-                <img src="inicio nuevo/logo-domuno.png" alt="DomUno" class="logo-titulo">
+                <img src="inicio nuevo/logo-domuno.webp" alt="DomUno" class="logo-titulo">
 
             </h1>
 
@@ -327,7 +345,7 @@
                 <section class="maquina">
 
 
-                    <h2>
+                    <h2 id="titulo-rival">
                         Máquina
                     </h2>
 
@@ -379,7 +397,7 @@
                         <section class="zona-jugador">
 
 
-                            <h2>
+                            <h2 id="titulo-mano">
                                 Zona del jugador
                             </h2>
 
@@ -559,7 +577,7 @@
 
                     <p>
 
-                        Fichas de la máquina:
+                        <em class="etiqueta" id="etiqueta-rival">Fichas de la máquina:</em>
 
                         <span id="info-maquina"></span>
 
@@ -568,14 +586,14 @@
 
                     <p>
 
-                        Fichas del jugador:
+                        <em class="etiqueta" id="etiqueta-jugador">Fichas del jugador:</em>
 
                         <span id="info-jugador"></span>
 
                     </p>
 
 
-                    <p>
+                    <p id="fila-marcador">
                         Victorias / Derrotas:
                         <span id="info-marcador"></span>
                     </p>
@@ -585,13 +603,13 @@
                         <span id="info-ronda"></span>
                     </p>
 
-                    <p title="Tus puntos / puntos de la máquina. Gana la partida el primero en llegar a 100.">
-                        Puntos (tú / máq.):
+                    <p id="fila-puntos" title="Tus puntos / puntos de la máquina. Gana la partida el primero en llegar a 100.">
+                        <em class="etiqueta" id="etiqueta-puntos">Puntos (tú / máq.):</em>
                         <span id="info-puntos"></span>
                     </p>
 
-                    <p title="Lo que vale tu mano ahora. Si pierdes la ronda, la máquina suma estos puntos.">
-                        Puntos en tu mano:
+                    <p id="fila-mano" title="Lo que vale tu mano ahora. Si pierdes la ronda, la máquina suma estos puntos.">
+                        <em class="etiqueta" id="etiqueta-mano">Puntos en tu mano:</em>
                         <span id="info-mano"></span>
                     </p>
 
@@ -689,6 +707,22 @@
 
 
 
+            <!-- Modo 2 jugadores: tapa la mano mientras se pasa el dispositivo -->
+            <section class="pantalla-pase" id="pantalla-pase" role="dialog" aria-modal="true"
+                aria-labelledby="pase-titulo" hidden>
+                <div class="pase-contenido">
+                    <p class="pase-icono" aria-hidden="true">🔄</p>
+                    <h2 id="pase-titulo">Turno del Jugador 2</h2>
+                    <p id="pase-resumen" class="pase-resumen"></p>
+                    <p class="pase-instruccion">
+                        Pasa el dispositivo. El otro jugador no debe mirar 😉
+                    </p>
+                    <button type="button" id="btn-pase-listo" class="boton-principal">
+                        Estoy listo
+                    </button>
+                </div>
+            </section>
+
             <section class="resultado-partida" id="resultado-partida" role="dialog" aria-labelledby="resultado-titulo"
                 aria-live="assertive">
 
@@ -721,12 +755,12 @@
 
                 <div class="barras-puntos" aria-hidden="true">
                     <div class="barra-puntos">
-                        <span class="barra-nombre">Tú</span>
+                        <span class="barra-nombre" id="barra-nombre-jugador">Tú</span>
                         <span class="barra-fondo"><span class="barra-relleno barra-jugador"></span></span>
                         <span class="barra-valor" id="barra-valor-jugador"></span>
                     </div>
                     <div class="barra-puntos">
-                        <span class="barra-nombre">Máquina</span>
+                        <span class="barra-nombre" id="barra-nombre-maquina">Máquina</span>
                         <span class="barra-fondo"><span class="barra-relleno barra-maquina"></span></span>
                         <span class="barra-valor" id="barra-valor-maquina"></span>
                     </div>

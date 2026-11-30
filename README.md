@@ -4,7 +4,7 @@
 
 El juego utiliza las 28 fichas clásicas del dominó doble-seis, aunque en este caso cada mitad de la ficha tiene también un color. Gracias a eso, además de hacer coincidir los números como en un dominó normal, se pueden activar efectos especiales cuando también coincide el color.
 
-La partida enfrenta a un jugador contra la máquina y todo funciona directamente desde el navegador.
+Se puede jugar contra la máquina o a **2 jugadores en el mismo dispositivo**, y todo funciona directamente desde el navegador.
 
 ## Cómo jugar
 
@@ -51,6 +51,18 @@ La base del juego sigue siendo la del dominó tradicional: para jugar una ficha 
 - Los dobles son monocolor: las dos mitades tienen el mismo color.
 - Los colores son rojo, amarillo, azul y verde.
 - Los colores de los dobles se reparten de forma equilibrada: se parte de dos posiciones de cada color y se elimina una al azar, así que el reparto siempre es 2-2-2-1.
+
+## Modo 2 jugadores
+
+En el menú de inicio se elige entre **🤖 1 jugador** (contra la máquina) y **👥 2 jugadores**. El modo elegido se recuerda para la próxima vez; cambiarlo empieza una partida nueva.
+
+Con 2 jugadores se juega por turnos en el mismo ordenador o móvil:
+
+- Abajo se ven siempre las fichas de quien tiene el turno; las del rival están boca abajo.
+- Entre turnos aparece la pantalla **«Turno del Jugador N»**, que tapa la mano mientras se pasa el dispositivo. Muestra lo que acaba de hacer el otro (por ejemplo, «Jugador 1 ha jugado 3|5 a la izquierda») y la mano no se ve hasta pulsar **Estoy listo**.
+- Si un efecto de color hace repetir turno, no hace falta pasar el dispositivo.
+- Las reglas, los efectos y los puntos son los mismos. La dificultad y el marcador de victorias/derrotas solo se usan contra la máquina.
+- Si se recarga la página a mitad de ronda, la ronda se recupera con la mano tapada.
 
 ## La máquina
 
@@ -153,6 +165,8 @@ El proyecto no necesita instalación ni dependencias externas.
 
 También se puede ejecutar con una extensión como Live Server desde Visual Studio Code.
 
+Las imágenes están en formato **WebP** (unos 0,55 MB en total, frente a los 7 MB de los PNG originales) para que el juego cargue rápido también en el móvil.
+
 ## Pruebas
 
 Las reglas del juego tienen pruebas automáticas. Solo hace falta tener [Node.js](https://nodejs.org/) instalado (no hay que instalar ninguna librería):
@@ -161,7 +175,7 @@ Las reglas del juego tienen pruebas automáticas. Solo hace falta tener [Node.js
 npm test
 ```
 
-Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda, los puntos y que la ronda se recupera bien al recargar, y además simulan 9000 rondas completas (3000 por dificultad) para asegurarse de que ninguna se queda atascada ni se pierden fichas.
+Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda, los puntos que la ronda se recupera bien al recargar y el modo 2 jugadores (que cada uno solo pueda mover en su turno, que nadie mueva las fichas de la máquina y que una ronda guardada de un modo no se cargue en el otro). Además simulan 9000 rondas completas contra la máquina (3000 por dificultad) y 300 a 2 jugadores para asegurarse de que ninguna se queda atascada ni se pierden fichas.
 
 ## Estructura del proyecto
 
@@ -177,11 +191,28 @@ Comprueban el reparto, los colores de los dobles, los efectos de color, las regl
 | `domino-cursor.js` | Cursor dinámico con forma de mano para el ratón. |
 | `tests/logica.test.js` | Pruebas automáticas de las reglas (`npm test`). |
 | `package.json` | Solo define el comando `npm test`; el juego no tiene dependencias. |
-| `fondo-madera.png` | Textura del marco del tablero. |
-| `fondonegro.png` | Fondo de la zona central del tablero. |
-| `inicio nuevo/logo-domuno.png` | Logo principal del juego. |
-| `inicio nuevo/inicioIn.png` | Fondo de la pantalla de inicio. |
+| `fondo-madera.webp` | Textura del marco del tablero. |
+| `fondonegro.webp` | Fondo de la zona central del tablero. |
+| `inicio nuevo/logo-domuno.webp` | Logo principal del juego. |
+| `inicio nuevo/inicioIn.webp` | Fondo de la pantalla de inicio. |
 | `inicio nuevo/qr-domino.png` | Código QR de la pantalla de inicio. |
+
+## Cómo se conectan los archivos
+
+Los scripts se cargan en este orden desde `index.html`. Cada uno usa lo que ya está cargado antes, o funciones de otros archivos que solo se llaman más tarde, cuando el jugador hace algo:
+
+```
+domino-logica.js    → estado de la ronda y reglas (no toca el HTML)
+domino-sonidos.js   → sonidos (independiente)
+domino-arrastre.js  → arrastrar y soltar; llama a jugarFichaEnLado()
+domino-interfaz.js  → dibuja en pantalla el estado de la lógica
+domino-controles.js → botones; une interfaz y lógica
+domino-cursor.js    → cursor (independiente)
+```
+
+La regla principal es que **`domino-logica.js` no sabe nada del HTML**: solo cambia el estado (manos, tablero, turno…) y la interfaz lo dibuja. Por eso las pruebas pueden cargar la lógica sola en Node.
+
+No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegadores no cargan módulos al abrir `index.html` con doble clic (`file://`), y el juego debe funcionar así, sin servidor.
 
 ## Tecnologías utilizadas
 
@@ -211,3 +242,5 @@ Comprueban el reparto, los colores de los dobles, los efectos de color, las regl
 15. Desglose de puntos al final de cada ronda y barras de progreso hasta 100.
 16. Cursor dinámico con forma de mano.
 17. Pruebas automáticas de las reglas.
+18. Modo 2 jugadores en el mismo dispositivo, con pantalla para pasar el turno sin ver la mano del otro.
+19. Imágenes en WebP para una carga rápida.

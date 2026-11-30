@@ -8,15 +8,16 @@ function jugarFichaEnLado(ficha, lado) {
         return false;
     }
 
-    if (turno !== "jugador") {
-        mostrarMensaje(
-            "Espera a que termine el turno de la máquina."
-        );
+    if (!puedeMoverFichas()) {
+        mostrarMensaje(textoEspera());
         return false;
     }
 
+    const quien = turno;
+
     const jugadaCorrecta =
-        jugarFichaJugador(
+        jugarFicha(
+            quien,
             ficha,
             lado
         );
@@ -43,14 +44,17 @@ function jugarFichaEnLado(ficha, lado) {
         return true;
     }
 
-    if (turno === "jugador") {
+    // Con efecto de color, quien ha jugado repite.
+    if (turno === quien) {
         mostrarMensajeEfecto();
         mostrarAnimacionEfecto(ultimoEfecto);
         activarControlesJugador();
         return true;
     }
 
-    if (turno === "maquina") {
+    if (enModoDos()) {
+        mostrarPantallaPase(describirJugada(quien, true, false));
+    } else {
         ejecutarTurnoMaquinaVisual();
     }
 
@@ -63,8 +67,13 @@ const botonRobar =
 
 botonRobar.addEventListener("click", function () {
 
+    if (!puedeMoverFichas()) {
+        mostrarMensaje(textoEspera());
+        return;
+    }
+
     const roboCorrecto =
-        robarFichaJugador();
+        robarFichaDe(turno);
 
     if (roboCorrecto) {
         fichaSeleccionada = null;
@@ -74,7 +83,7 @@ botonRobar.addEventListener("click", function () {
 
         const jugablesJugador =
             obtenerFichasJugables(
-                fichasJugador
+                manoDe(turno)
             );
 
         if (jugablesJugador.length > 0) {
@@ -90,21 +99,16 @@ botonRobar.addEventListener("click", function () {
 
     } else {
 
-        if (turno !== "jugador") {
-            mostrarMensaje(
-                "Espera a que termine el turno de la máquina."
-            );
-
-        } else if (
+        if (
             obtenerFichasJugables(
-                fichasJugador
+                manoDe(turno)
             ).length > 0
         ) {
             mostrarMensaje(
                 "Tienes una ficha jugable. No puedes robar."
             );
 
-        } else if (jugadorHaRobado) {
+        } else if (haRobadoEsteTurno(turno)) {
             mostrarMensaje(
                 "Ya has robado una ficha este turno. Debes pasar."
             );
@@ -127,8 +131,16 @@ const botonPasar =
 
 botonPasar.addEventListener("click", function () {
 
+    if (!puedeMoverFichas()) {
+        mostrarMensaje(textoEspera());
+        return;
+    }
+
+    const quien = turno;
+    const habiaRobado = haRobadoEsteTurno(quien);
+
     const paseCorrecto =
-        pasarTurnoJugador();
+        pasarTurnoDe(quien);
 
     if (paseCorrecto) {
         fichaSeleccionada = null;
@@ -137,6 +149,11 @@ botonPasar.addEventListener("click", function () {
 
         if (partidaTerminada) {
             mostrarMensajeResultado();
+            return;
+        }
+
+        if (enModoDos()) {
+            mostrarPantallaPase(describirJugada(quien, false, habiaRobado));
             return;
         }
 
@@ -150,14 +167,9 @@ botonPasar.addEventListener("click", function () {
 
     } else {
 
-        if (turno !== "jugador") {
-            mostrarMensaje(
-                "Espera a que termine el turno de la máquina."
-            );
-
-        } else if (
+        if (
             obtenerFichasJugables(
-                fichasJugador
+                manoDe(turno)
             ).length > 0
         ) {
             mostrarMensaje(
@@ -166,7 +178,7 @@ botonPasar.addEventListener("click", function () {
 
         } else if (
             fichasPozo.length > 0 &&
-            !jugadorHaRobado
+            !haRobadoEsteTurno(turno)
         ) {
             mostrarMensaje(
                 "No puedes pasar todavía. Debes robar una ficha."
@@ -187,6 +199,15 @@ botonPasar.addEventListener("click", function () {
 */
 function empezarRonda() {
     fichaSeleccionada = null;
+    ladoVisible = "jugador";
+    pasePendiente = false;
+
+    const pantallaPase = document.querySelector("#pantalla-pase");
+
+    if (pantallaPase) {
+        pantallaPase.hidden = true;
+    }
+
     marcadorRegistrado = false;
     puntosDeEstaRonda = 0;
 
@@ -203,6 +224,17 @@ function empezarRonda() {
 
     if (botonJugar) {
         botonJugar.textContent = rondaRestaurada ? "Continuar ronda" : "Jugar";
+    }
+
+    if (enModoDos()) {
+        // Se tapa la mano hasta que quien empieza diga que está listo.
+        ladoVisible = turno;
+        mostrarPantallaPase(
+            rondaRestaurada
+                ? "Ronda recuperada."
+                : `Ronda ${rondas.ronda}. ${nombreDe(rivalDe(turno))} ha puesto la ficha inicial.`
+        );
+        return;
     }
 
     if (turno === "maquina") {

@@ -42,8 +42,15 @@ function encajaEnLado(ficha, lado) {
     return puedeJugarDerecha(ficha);
 }
 
+// Se pueden mover fichas si le toca a una persona, su mano es la
+// que se ve y no está la pantalla de "pasa el dispositivo".
 function puedeMoverFichas() {
-    return turno === "jugador" && !partidaTerminada;
+    return (
+        esHumano(turno) &&
+        turno === ladoVisible &&
+        !pasePendiente &&
+        !partidaTerminada
+    );
 }
 
 // La ficha "activa" es la que se arrastra o, si no, la seleccionada.

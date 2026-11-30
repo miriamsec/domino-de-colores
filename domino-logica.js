@@ -192,10 +192,7 @@ function iniciarRonda() {
 
     const inicio = decidirQuienEmpieza();
 
-    quitarDeMano(
-        inicio.quien === "jugador" ? fichasJugador : fichasMaquina,
-        inicio.ficha
-    );
+    quitarDeMano(manoDe(inicio.quien), inicio.ficha);
 
     tablero.push(inicio.ficha);
 
@@ -205,7 +202,7 @@ function iniciarRonda() {
     colorExtremoDerecho = inicio.ficha.colorB;
 
     // Quien pone la ficha inicial ya ha jugado: le toca al otro.
-    turno = inicio.quien === "jugador" ? "maquina" : "jugador";
+    turno = rivalDe(inicio.quien);
 
     guardarRonda();
 }
@@ -243,7 +240,9 @@ function guardarRonda() {
             pozo: fichasPozo.map(fichaATexto),
             tablero: tablero.map(fichaATexto),
             turno: turno,
+            modo: modoJuego,
             jugadorHaRobado: jugadorHaRobado,
+            maquinaHaRobado: maquinaHaRobado,
             ultimaFicha: tablero.indexOf(ultimaFichaColocada),
             numerosQueFaltan: [...numerosQueFaltanJugador]
         }));
@@ -264,6 +263,12 @@ function borrarRondaGuardada() {
 // por si el dato está corrupto o es de una versión anterior.
 function rondaGuardadaEsValida(datos) {
     if (!datos || !["jugador", "maquina"].includes(datos.turno)) {
+        return false;
+    }
+
+    // Una ronda de otro modo de juego no sirve (las guardadas
+    // antes de existir el modo "dos" eran contra la máquina).
+    if ((datos.modo || "maquina") !== modoJuego) {
         return false;
     }
 
@@ -337,13 +342,76 @@ function cargarRondaGuardada() {
 
     turno = datos.turno;
     jugadorHaRobado = Boolean(datos.jugadorHaRobado);
-    maquinaHaRobado = false;
+    // Contra la máquina, su robo se decide dentro de su turno.
+    maquinaHaRobado =
+        modoJuego === "dos" && Boolean(datos.maquinaHaRobado);
     partidaTerminada = false;
     resultadoPartida = null;
     ultimoEfecto = null;
     ultimaFichaColocada = tablero[datos.ultimaFicha] || null;
 
     return true;
+}
+
+
+/* ---------- Modo de juego ---------- */
+
+// "maquina": una persona contra la máquina.
+// "dos": dos personas en el mismo dispositivo, por turnos.
+// Internamente los dos lados se siguen llamando "jugador" y
+// "maquina"; en modo "dos" el lado "maquina" es el Jugador 2.
+const CLAVE_MODO = "domuno-modo";
+const MODOS = ["maquina", "dos"];
+
+let modoJuego = "maquina";
+
+try {
+    const modoGuardado = localStorage.getItem(CLAVE_MODO);
+
+    if (MODOS.includes(modoGuardado)) {
+        modoJuego = modoGuardado;
+    }
+} catch (error) {
+    // Sin almacenamiento se juega contra la máquina.
+}
+
+function cambiarModo(nuevoModo) {
+    if (!MODOS.includes(nuevoModo)) {
+        return;
+    }
+
+    modoJuego = nuevoModo;
+
+    try {
+        localStorage.setItem(CLAVE_MODO, nuevoModo);
+    } catch (error) {
+        // No pasa nada si no se puede guardar.
+    }
+}
+
+// ¿Este lado lo maneja una persona?
+function esHumano(quien) {
+    return quien === "jugador" || modoJuego === "dos";
+}
+
+function rivalDe(quien) {
+    return quien === "jugador" ? "maquina" : "jugador";
+}
+
+function manoDe(quien) {
+    return quien === "jugador" ? fichasJugador : fichasMaquina;
+}
+
+function haRobadoEsteTurno(quien) {
+    return quien === "jugador" ? jugadorHaRobado : maquinaHaRobado;
+}
+
+function marcarRobo(quien, valor) {
+    if (quien === "jugador") {
+        jugadorHaRobado = valor;
+    } else {
+        maquinaHaRobado = valor;
+    }
 }
 
 
@@ -477,8 +545,7 @@ function aplicarEfectoColor(ficha, quienJuega, coincideColor) {
         return;
     }
 
-    const manoRival =
-        quienJuega === "jugador" ? fichasMaquina : fichasJugador;
+    const manoRival = manoDe(rivalDe(quienJuega));
 
     let cantidadRobada = 0;
 
@@ -502,10 +569,8 @@ function terminarJugada(ficha, quienJuega, coincideColor) {
 
     aplicarEfectoColor(ficha, quienJuega, coincideColor);
 
-    const rival = quienJuega === "jugador" ? "maquina" : "jugador";
-
     // Con efecto, el rival pierde el turno y repite quien jugó.
-    turno = ultimoEfecto !== null ? quienJuega : rival;
+    turno = ultimoEfecto !== null ? quienJuega : rivalDe(quienJuega);
 
     // Si el efecto ha dejado la ronda sin salida (pozo vacío
     // y nadie puede jugar), se termina aquí mismo.
@@ -513,14 +578,19 @@ function terminarJugada(ficha, quienJuega, coincideColor) {
 }
 
 
-/* ---------- Acciones del jugador ---------- */
+/* ---------- Acciones de una persona ---------- */
 
-function jugarFichaJugador(ficha, lado) {
-    if (turno !== "jugador" || partidaTerminada) {
+// "quien" es el lado que juega: "jugador" o "maquina" (este
+// último solo lo maneja una persona en el modo de dos jugadores).
+
+function jugarFicha(quien, ficha, lado) {
+    if (turno !== quien || !esHumano(quien) || partidaTerminada) {
         return false;
     }
 
-    if (!fichasJugador.includes(ficha)) {
+    const mano = manoDe(quien);
+
+    if (!mano.includes(ficha)) {
         return false;
     }
 
@@ -536,23 +606,26 @@ function jugarFichaJugador(ficha, lado) {
 
     const coincideColor = jugarEnLado(ficha, lado);
 
-    quitarDeMano(fichasJugador, ficha);
-    jugadorHaRobado = false;
+    quitarDeMano(mano, ficha);
+    marcarRobo(quien, false);
 
-    terminarJugada(ficha, "jugador", coincideColor);
+    terminarJugada(ficha, quien, coincideColor);
     guardarRonda();
 
     return true;
 }
 
-function robarFichaJugador() {
+function robarFichaDe(quien) {
     ultimoEfecto = null;
 
+    const mano = manoDe(quien);
+
     if (
-        turno !== "jugador" ||
+        turno !== quien ||
+        !esHumano(quien) ||
         partidaTerminada ||
-        jugadorHaRobado ||
-        obtenerFichasJugables(fichasJugador).length > 0 ||
+        haRobadoEsteTurno(quien) ||
+        obtenerFichasJugables(mano).length > 0 ||
         fichasPozo.length === 0
     ) {
         return false;
@@ -560,36 +633,52 @@ function robarFichaJugador() {
 
     // Si el jugador roba es porque no tiene ningún número
     // de los extremos. Lo apuntamos para la máquina difícil.
-    numerosQueFaltanJugador.add(extremoIzquierdo);
-    numerosQueFaltanJugador.add(extremoDerecho);
+    if (quien === "jugador") {
+        numerosQueFaltanJugador.add(extremoIzquierdo);
+        numerosQueFaltanJugador.add(extremoDerecho);
+    }
 
-    robarFicha(fichasJugador);
-    jugadorHaRobado = true;
+    robarFicha(mano);
+    marcarRobo(quien, true);
     guardarRonda();
 
     return true;
 }
 
-function pasarTurnoJugador() {
+function pasarTurnoDe(quien) {
     ultimoEfecto = null;
 
     if (
-        turno !== "jugador" ||
+        turno !== quien ||
+        !esHumano(quien) ||
         partidaTerminada ||
-        obtenerFichasJugables(fichasJugador).length > 0 ||
-        (fichasPozo.length > 0 && !jugadorHaRobado)
+        obtenerFichasJugables(manoDe(quien)).length > 0 ||
+        (fichasPozo.length > 0 && !haRobadoEsteTurno(quien))
     ) {
         return false;
     }
 
     if (comprobarFinPartida() === null) {
-        jugadorHaRobado = false;
-        turno = "maquina";
+        marcarRobo(quien, false);
+        turno = rivalDe(quien);
     }
 
     guardarRonda();
 
     return true;
+}
+
+// Atajos para el lado "jugador" (los usan las pruebas).
+function jugarFichaJugador(ficha, lado) {
+    return jugarFicha("jugador", ficha, lado);
+}
+
+function robarFichaJugador() {
+    return robarFichaDe("jugador");
+}
+
+function pasarTurnoJugador() {
+    return pasarTurnoDe("jugador");
 }
 
 
@@ -721,7 +810,7 @@ function elegirMejorJugadaMaquina(jugables) {
 // La máquina juega su turno completo. Deja en maquinaHaRobado
 // si ha tenido que robar, para que la interfaz lo cuente.
 function jugarTurnoMaquina() {
-    if (turno !== "maquina" || partidaTerminada) {
+    if (turno !== "maquina" || esHumano("maquina") || partidaTerminada) {
         return false;
     }
 
