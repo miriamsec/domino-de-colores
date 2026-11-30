@@ -1779,26 +1779,11 @@ body.arrastrando-ficha {
 
 /*
    FICHA RECIÉN ROBADA
-   Se marca mientras decides si jugarla o guardártela.
+   Se levanta un poco (sin texto) mientras decides si jugarla
+   o guardártela.
    */
 .fichas-jugador .ficha.ficha--robada {
     transform: translateY(-6px);
-}
-
-.fichas-jugador .ficha.ficha--robada::after {
-    content: "NUEVA";
-    position: absolute;
-    top: 2px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 1px 3px;
-    border-radius: 3px;
-    background: #eabf45;
-    color: #2a2118;
-    font-size: 0.5rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    pointer-events: none;
 }
 
 /*
