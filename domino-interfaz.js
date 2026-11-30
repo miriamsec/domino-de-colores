@@ -126,6 +126,11 @@ function mostrarFichasJugador() {
 
     zonaFichasJugador.innerHTML = "";
 
+    // La ficha recién robada se marca mientras se decide
+    // si jugarla o guardársela.
+    const fichaRobada =
+        turno === ladoVisible ? fichaRobadaDe(ladoVisible) : null;
+
     for (const ficha of manoDe(ladoVisible)) {
         // Mientras se pasa el dispositivo, la mano va boca abajo.
         if (pasePendiente) {
@@ -138,6 +143,10 @@ function mostrarFichasJugador() {
         if (puedeMoverFichas()) {
             if (esJugable(ficha)) {
                 fichaVisual.classList.add("jugable");
+
+                if (ficha === fichaRobada) {
+                    fichaVisual.classList.add("ficha--robada");
+                }
             } else {
                 fichaVisual.classList.add("no-jugable");
             }
@@ -718,23 +727,27 @@ function activarControlesJugador() {
         !haRobado &&
         fichasPozo.length > 0;
 
-    // Solo se pasa cuando no queda otra: sin jugada y
-    // habiendo robado ya (o con el pozo vacío).
+    // Sin jugada posible (tras robar o con el pozo vacío) se pasa
+    // solo: no hay nada que decidir.
     const debePasar =
         jugables.length === 0 &&
         (haRobado || fichasPozo.length === 0);
 
+    // Tras robar una ficha que encaja, se elige: jugarla o
+    // guardársela y pasar. Es para lo único que sirve el botón Pasar.
+    const puedeGuardar = haRobado && jugables.length > 0;
+
     const botonRobar = document.querySelector("#btn-robar");
     const botonPasar = document.querySelector("#btn-pasar");
 
-    // Robar y pasar solo se activan cuando son la única opción,
-    // así que se iluminan como guía.
+    // Robar solo se activa cuando es la única opción, así que
+    // se ilumina como guía (también el pozo).
     botonRobar.disabled = !puedeRobar;
     botonRobar.classList.toggle("boton--guia", puedeRobar);
     marcarPozoActivo(puedeRobar);
 
-    botonPasar.disabled = !debePasar;
-    botonPasar.classList.toggle("boton--guia", debePasar);
+    botonPasar.disabled = !puedeGuardar;
+    botonPasar.classList.toggle("boton--guia", puedeGuardar);
 
     if (debePasar) {
         programarPaseAutomatico();
@@ -743,11 +756,10 @@ function activarControlesJugador() {
 
 /*
    PASE AUTOMÁTICO
-   Si no queda otra que pasar, se pasa solo. Antes se deja un
-   momento el botón iluminado para que se vea qué está pasando
-   (y quien tenga prisa puede pulsarlo).
+   Si no hay jugada posible, se pasa solo tras una pausa corta
+   para que dé tiempo a leer el mensaje.
 */
-const ESPERA_PASE_AUTOMATICO = 1800;
+const ESPERA_PASE_AUTOMATICO = 900;
 
 let paseAutomatico = null;
 
@@ -894,7 +906,9 @@ function juegoVisible() {
     return vistaJuego === null || vistaJuego.checked;
 }
 
-function ejecutarTurnoMaquinaVisual() {
+// "previo" es lo que acaba de pasar (p. ej. "Has pasado el turno."),
+// para que no lo tape el mensaje de que la máquina está pensando.
+function ejecutarTurnoMaquinaVisual(previo = "") {
     if (partidaTerminada) {
         mostrarMensajeResultado();
         return;
@@ -914,7 +928,7 @@ function ejecutarTurnoMaquinaVisual() {
     turnoMaquinaEnEspera = false;
 
     mostrarMensaje(
-        "La máquina está pensando..."
+        (previo ? previo + " " : "") + "La máquina está pensando..."
     );
 
     const rondaDeEsteTurno = idRonda;
@@ -985,7 +999,9 @@ function textoTuTurno() {
         : "Tu turno";
 
     if (obtenerFichasJugables(manoDe(turno)).length > 0) {
-        return `${inicio}: arrastra una ficha a un extremo.`;
+        return haRobadoEsteTurno(turno)
+            ? `${inicio}: juega la ficha robada o guárdatela y pulsa Pasar.`
+            : `${inicio}: arrastra una ficha a un extremo.`;
     }
 
     if (fichasPozo.length > 0) {

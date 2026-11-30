@@ -86,12 +86,12 @@ function robarTurnoActual() {
 
         if (jugablesJugador.length > 0) {
             mostrarMensaje(
-                "Has robado una ficha que encaja. Arrástrala al tablero."
+                "La ficha robada encaja: juégala o guárdatela y pulsa Pasar."
             );
 
         } else {
             mostrarMensaje(
-                "La ficha robada no sirve. Pasas el turno..."
+                "La ficha robada no sirve. Pasas el turno."
             );
         }
 
@@ -159,6 +159,9 @@ function pasarTurnoActual() {
 
     const quien = turno;
     const habiaRobado = haRobadoEsteTurno(quien);
+    const seLaGuarda =
+        habiaRobado &&
+        obtenerFichasJugables(manoDe(quien)).length > 0;
 
     const paseCorrecto =
         pasarTurnoDe(quien);
@@ -178,12 +181,14 @@ function pasarTurnoActual() {
             return;
         }
 
-        mostrarMensaje(
-            "Has pasado el turno."
-        );
+        const resumen = seLaGuarda
+            ? "Te guardas la ficha y pasas el turno."
+            : "Has pasado el turno.";
+
+        mostrarMensaje(resumen);
 
         if (turno === "maquina") {
-            ejecutarTurnoMaquinaVisual();
+            ejecutarTurnoMaquinaVisual(resumen);
         }
 
     } else {

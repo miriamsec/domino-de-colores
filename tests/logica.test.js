@@ -271,6 +271,61 @@ prueba("solo se roba una ficha por turno y después se puede pasar", () => {
     comprobar(juego("turno") === "maquina", "no pasó el turno");
 });
 
+prueba("tras robar una ficha que encaja, se puede jugar o guardársela y pasar", () => {
+    const mesa = {
+        tablero: [3, "red", 5, "blue"],
+        jugador: [[1, "yellow", 2, "blue"]],
+        maquina: [[2, "red", 4, "blue"], [6, "red", 6, "red"]],
+        pozo: [[0, "red", 1, "blue"], [5, "green", 0, "yellow"]]
+    };
+
+    // Opción 1: guardársela.
+    const guardar = crearJuego();
+    prepararMesa(guardar, mesa);
+    comprobar(guardar("robarFichaJugador()"), "no dejó robar");
+    comprobar(guardar("obtenerFichasJugables(fichasJugador).length") === 1, "la robada no encaja");
+    comprobar(guardar("fichaRobadaDe('jugador').numeroA") === 5, "no identifica la ficha robada");
+    comprobar(guardar("pasarTurnoJugador()"), "no dejó guardársela y pasar");
+    comprobar(guardar("turno") === "maquina", "no pasó el turno");
+    comprobar(guardar("fichasJugador.length") === 2, "la ficha guardada no sigue en la mano");
+    comprobar(guardar("fichaRobadaDe('jugador')") === null, "sigue marcada como robada");
+
+    // Opción 2: jugarla.
+    const jugar = crearJuego();
+    prepararMesa(jugar, mesa);
+    jugar("robarFichaJugador()");
+    comprobar(
+        jugar("jugarFichaJugador(fichasJugador[1], 'derecha')"),
+        "no dejó jugar la ficha robada"
+    );
+});
+
+prueba("la máquina difícil a veces se guarda la ficha robada; en normal siempre la juega", () => {
+    // La máquina no tiene jugada y roba el doble 1|1 amarillo:
+    // encaja a la derecha (1 azul) sin coincidir color.
+    const mesa = {
+        tablero: [3, "red", 1, "blue"],
+        jugador: [[2, "red", 4, "blue"], [2, "green", 2, "green"], [4, "red", 6, "blue"], [0, "red", 6, "green"]],
+        maquina: [[2, "yellow", 4, "green"], [6, "yellow", 6, "yellow"], [0, "blue", 2, "red"], [4, "yellow", 0, "green"]],
+        pozo: [[0, "green", 0, "green"], [1, "yellow", 1, "yellow"]],
+        turno: "maquina"
+    };
+
+    for (const [nivel, seLaGuarda] of [["dificil", true], ["normal", false]]) {
+        const juego = crearJuego();
+        juego(`cambiarDificultad("${nivel}")`);
+        prepararMesa(juego, mesa);
+        juego("jugarTurnoMaquina()");
+
+        comprobar(juego("maquinaHaRobado"), nivel + ": no robó");
+        comprobar(juego("turno") === "jugador", nivel + ": no pasó el turno");
+        comprobar(
+            (juego("fichasMaquina.length") === 5) === seLaGuarda,
+            nivel + (seLaGuarda ? ": no se la guardó" : ": se la guardó")
+        );
+    }
+});
+
 /* ---------------------------------------------------------------- */
 
 console.log("\nFinal de la ronda y puntos");

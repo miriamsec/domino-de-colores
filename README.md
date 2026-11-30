@@ -33,16 +33,17 @@ Para poder colocarla, uno de sus números tiene que coincidir con el número del
 
 - Si el jugador no tiene ninguna ficha jugable, roba una ficha del pozo (con el botón **Robar** o clicando el propio pozo).
 - Solo se puede robar **una ficha por turno**.
-- Si la ficha robada puede jugarse, hay que colocarla.
-- Si la ficha robada tampoco sirve, se pasa el turno.
-- Si el pozo está vacío y no hay ninguna jugada posible, también se pasa.
-- No se puede pasar teniendo una jugada, como en el dominó clásico.
-- Cuando no queda otra que pasar, **se pasa solo** tras un momento con el botón **Pasar** iluminado (se puede pulsar para no esperar).
+- Si la ficha robada tampoco sirve, el turno **se pasa solo**.
+- Si la ficha robada encaja, se elige (como en UNO): **jugarla** o **guardársela** pulsando **Pasar**. Sirve, por ejemplo, para esperar a que coincida el color y provocar un bloqueo; a cambio, el rival juega y esa ficha suma puntos si pierdes la ronda.
+- Si el pozo está vacío y no hay ninguna jugada posible, también se pasa solo.
+- Con una jugada desde el principio del turno no se puede pasar, como en el dominó clásico. El botón **Pasar** solo se activa para guardarse la ficha robada.
+- La máquina en modo **difícil** también se guarda a veces la ficha robada (dobles o fichas de pocos puntos que ahora no darían efecto, y nunca cerca del final de la ronda).
 
 ### Guías visuales
 
 - **Semáforo de turnos**: el borde del tablero está verde cuando te toca y rojo mientras juega el rival. Tu mano además se apaga cuando no es tu turno.
 - **Robar** y el **pozo** brillan cuando robar es lo único que puedes hacer; fuera de ese momento el pozo no reacciona al ratón.
+- Si la ficha robada encaja, se marca como **NUEVA** y **Pasar** se ilumina para recordar que puedes guardártela.
 
 ## Mecánica de colores
 

@@ -645,6 +645,32 @@ function robarFichaDe(quien) {
     return true;
 }
 
+// Se puede pasar después de robar (como en UNO: aunque la ficha
+// robada encaje, uno puede guardársela) o, sin haber robado,
+// solo si no hay jugada y el pozo está vacío. Teniendo jugada
+// desde el principio del turno no se puede pasar.
+function puedePasar(quien) {
+    if (haRobadoEsteTurno(quien)) {
+        return true;
+    }
+
+    return (
+        fichasPozo.length === 0 &&
+        obtenerFichasJugables(manoDe(quien)).length === 0
+    );
+}
+
+// La ficha robada es siempre la última de la mano. Solo hay una
+// (se roba una por turno) y es la única que puede encajar: antes
+// de robar no había jugada y los extremos no han cambiado.
+function fichaRobadaDe(quien) {
+    const mano = manoDe(quien);
+
+    return haRobadoEsteTurno(quien) && mano.length > 0
+        ? mano[mano.length - 1]
+        : null;
+}
+
 function pasarTurnoDe(quien) {
     ultimoEfecto = null;
 
@@ -652,8 +678,7 @@ function pasarTurnoDe(quien) {
         turno !== quien ||
         !esHumano(quien) ||
         partidaTerminada ||
-        obtenerFichasJugables(manoDe(quien)).length > 0 ||
-        (fichasPozo.length > 0 && !haRobadoEsteTurno(quien))
+        !puedePasar(quien)
     ) {
         return false;
     }
@@ -807,6 +832,33 @@ function elegirMejorJugadaMaquina(jugables) {
     return elementoAleatorio(mejores);
 }
 
+// ¿Jugar esta ficha ahora mismo daría un efecto de color?
+function daEfectoAhora(ficha) {
+    return (
+        (puedeJugarIzquierda(ficha) &&
+            colorDeConexion(ficha, "izquierda") === colorExtremoIzquierdo) ||
+        (puedeJugarDerecha(ficha) &&
+            colorDeConexion(ficha, "derecha") === colorExtremoDerecho)
+    );
+}
+
+// Modo difícil: tras robar una ficha que encaja, la máquina puede
+// guardársela y pasar (la misma opción que tiene el jugador).
+// Lo hace si jugarla ahora no da efecto y guardarla sale barato:
+// un doble (por si luego da un bloqueo +2) o una ficha de pocos
+// puntos. Cerca del final no se arriesga.
+function maquinaSeGuardaLaRobada(ficha) {
+    if (dificultad !== "dificil" || daEfectoAhora(ficha)) {
+        return false;
+    }
+
+    if (fichasMaquina.length <= 3 || fichasJugador.length <= 3) {
+        return false;
+    }
+
+    return esDoble(ficha) || puntosFicha(ficha) <= 4;
+}
+
 // La máquina juega su turno completo. Deja en maquinaHaRobado
 // si ha tenido que robar, para que la interfaz lo cuente.
 function jugarTurnoMaquina() {
@@ -821,9 +873,13 @@ function jugarTurnoMaquina() {
 
     // Sin jugadas: roba una sola ficha, igual que el jugador.
     if (jugables.length === 0 && fichasPozo.length > 0) {
-        robarFicha(fichasMaquina);
+        const robada = robarFicha(fichasMaquina);
         maquinaHaRobado = true;
         jugables = obtenerFichasJugables(fichasMaquina);
+
+        if (jugables.length > 0 && maquinaSeGuardaLaRobada(robada)) {
+            jugables = [];
+        }
     }
 
     if (jugables.length === 0) {
