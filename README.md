@@ -31,11 +31,18 @@ Para poder colocarla, uno de sus números tiene que coincidir con el número del
 
 ### Robar y pasar
 
-- Si el jugador no tiene ninguna ficha jugable, roba una ficha del pozo.
+- Si el jugador no tiene ninguna ficha jugable, roba una ficha del pozo (con el botón **Robar** o clicando el propio pozo).
 - Solo se puede robar **una ficha por turno**.
 - Si la ficha robada puede jugarse, hay que colocarla.
 - Si la ficha robada tampoco sirve, se pasa el turno.
 - Si el pozo está vacío y no hay ninguna jugada posible, también se pasa.
+- No se puede pasar teniendo una jugada, como en el dominó clásico.
+- Cuando no queda otra que pasar, **se pasa solo** tras un momento con el botón **Pasar** iluminado (se puede pulsar para no esperar).
+
+### Guías visuales
+
+- **Semáforo de turnos**: el borde del tablero está verde cuando te toca y rojo mientras juega el rival. Tu mano además se apaga cuando no es tu turno.
+- **Robar** y el **pozo** brillan cuando robar es lo único que puedes hacer; fuera de ese momento el pozo no reacciona al ratón.
 
 ## Mecánica de colores
 

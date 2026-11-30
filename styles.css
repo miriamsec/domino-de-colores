@@ -1728,12 +1728,88 @@ body.arrastrando-ficha {
     font-size: 0.95rem;
 }
 
+/*
+   SEMÁFORO DE TURNOS
+   Borde verde: te toca. Borde rojo: espera.
+   La mano se apaga mientras no es tu turno (más que una ficha
+   que no encaja, para no confundir los dos casos).
+   */
+.tablero-central {
+    transition: border-color 0.35s ease;
+}
+
+.tablero-central.tablero--espera {
+    border-color: #b3261e;
+}
+
+.fichas-jugador .ficha,
+.fichas-jugador .ficha-oculta {
+    transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.fichas-jugador.mano--espera .ficha {
+    opacity: 0.45;
+    filter: grayscale(70%) brightness(0.85);
+}
+
+/*
+   POZO CLICABLE
+   Solo brilla al pasar el ratón cuando se puede robar; si no,
+   no reacciona para no parecer un botón.
+   */
+.zona-pozo:not(.pozo--activo):hover {
+    border-color: var(--cristal-borde);
+    box-shadow: 0 10px 26px var(--cristal-sombra);
+}
+
+.zona-pozo.pozo--activo {
+    cursor: pointer;
+    border-color: var(--brillo-oro-suave);
+    animation: pulso-guia 1.6s ease-in-out infinite;
+}
+
+.zona-pozo.pozo--activo:hover {
+    border-color: #eabf45;
+}
+
+.zona-pozo.pozo--activo:focus-visible {
+    outline: 3px solid #eabf45;
+    outline-offset: 2px;
+}
+
+/*
+   GUÍA VISUAL
+   Robar y Pasar se iluminan cuando son lo único que se puede hacer.
+   */
+.controles button.boton--guia:not(:disabled) {
+    border-color: #eabf45;
+    color: #fff6d8;
+    animation: pulso-guia 1.6s ease-in-out infinite;
+}
+
+@keyframes pulso-guia {
+    0%, 100% {
+        box-shadow: 0 0 0 1px rgba(234, 191, 69, 0.6), 0 0 8px rgba(234, 191, 69, 0.35);
+    }
+
+    50% {
+        box-shadow: 0 0 0 2px rgba(234, 191, 69, 0.95), 0 0 18px 3px rgba(234, 191, 69, 0.7);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .extremo-tablero.extremo--visible.extremo--valido,
     .aviso-efecto,
     .tablero-central.tablero--combo,
-    .cadena-fichas .ficha.recien-colocada {
+    .cadena-fichas .ficha.recien-colocada,
+    .zona-pozo.pozo--activo,
+    .controles button.boton--guia:not(:disabled) {
         animation: none;
+    }
+
+    .zona-pozo.pozo--activo,
+    .controles button.boton--guia:not(:disabled) {
+        box-shadow: 0 0 0 2px rgba(234, 191, 69, 0.95);
     }
 }
 

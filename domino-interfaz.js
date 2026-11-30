@@ -407,6 +407,7 @@ function actualizarInterfazVisual() {
     mostrarFichasPozo();
     mostrarTablero();
     actualizarInformacionPartida();
+    actualizarIndicadorTurno();
 
     if (puedeMoverFichas()) {
         activarControlesJugador();
@@ -660,9 +661,47 @@ function actualizarMarcadorSiCorresponde() {
     mostrarMarcador();
 }
 
+// Semáforo de turnos: borde verde y mano normal cuando te toca;
+// borde rojo y mano apagada cuando no.
+function actualizarIndicadorTurno() {
+    const esperando = !partidaTerminada && !puedeMoverFichas();
+
+    document
+        .querySelector(".tablero-central")
+        .classList.toggle("tablero--espera", esperando);
+
+    document
+        .querySelector(".fichas-jugador")
+        .classList.toggle("mano--espera", esperando);
+}
+
+// El pozo funciona como el botón Robar: solo se ilumina y
+// responde cuando se puede robar.
+function marcarPozoActivo(activo) {
+    const pozo = document.querySelector(".zona-pozo");
+
+    pozo.classList.toggle("pozo--activo", activo);
+
+    if (activo) {
+        pozo.setAttribute("role", "button");
+        pozo.setAttribute("tabindex", "0");
+        pozo.setAttribute("aria-label", "Pozo: robar una ficha");
+    } else {
+        pozo.removeAttribute("role");
+        pozo.removeAttribute("tabindex");
+        pozo.removeAttribute("aria-label");
+    }
+}
+
 function desactivarControlesJugador() {
-    document.querySelector("#btn-robar").disabled = true;
-    document.querySelector("#btn-pasar").disabled = true;
+    const botonRobar = document.querySelector("#btn-robar");
+    const botonPasar = document.querySelector("#btn-pasar");
+
+    botonRobar.disabled = true;
+    botonPasar.disabled = true;
+    botonRobar.classList.remove("boton--guia");
+    botonPasar.classList.remove("boton--guia");
+    marcarPozoActivo(false);
 }
 
 function activarControlesJugador() {
@@ -674,17 +713,77 @@ function activarControlesJugador() {
         obtenerFichasJugables(manoDe(turno));
     const haRobado = haRobadoEsteTurno(turno);
 
-    document.querySelector("#btn-robar").disabled =
-        jugables.length > 0 ||
-        haRobado ||
-        fichasPozo.length === 0;
+    const puedeRobar =
+        jugables.length === 0 &&
+        !haRobado &&
+        fichasPozo.length > 0;
 
-    document.querySelector("#btn-pasar").disabled =
-        jugables.length > 0 ||
-        (
-            fichasPozo.length > 0 &&
-            !haRobado
-        );
+    // Solo se pasa cuando no queda otra: sin jugada y
+    // habiendo robado ya (o con el pozo vacío).
+    const debePasar =
+        jugables.length === 0 &&
+        (haRobado || fichasPozo.length === 0);
+
+    const botonRobar = document.querySelector("#btn-robar");
+    const botonPasar = document.querySelector("#btn-pasar");
+
+    // Robar y pasar solo se activan cuando son la única opción,
+    // así que se iluminan como guía.
+    botonRobar.disabled = !puedeRobar;
+    botonRobar.classList.toggle("boton--guia", puedeRobar);
+    marcarPozoActivo(puedeRobar);
+
+    botonPasar.disabled = !debePasar;
+    botonPasar.classList.toggle("boton--guia", debePasar);
+
+    if (debePasar) {
+        programarPaseAutomatico();
+    }
+}
+
+/*
+   PASE AUTOMÁTICO
+   Si no queda otra que pasar, se pasa solo. Antes se deja un
+   momento el botón iluminado para que se vea qué está pasando
+   (y quien tenga prisa puede pulsarlo).
+*/
+const ESPERA_PASE_AUTOMATICO = 1800;
+
+let paseAutomatico = null;
+
+function cancelarPaseAutomatico() {
+    clearTimeout(paseAutomatico);
+    paseAutomatico = null;
+}
+
+function programarPaseAutomatico() {
+    if (paseAutomatico !== null) {
+        return;
+    }
+
+    const rondaDelPase = idRonda;
+    const quien = turno;
+
+    paseAutomatico = setTimeout(function () {
+        paseAutomatico = null;
+
+        // Si está en el menú, se espera a que vuelva al tablero
+        // para que vea por qué pasa.
+        if (rondaDelPase === idRonda && !juegoVisible()) {
+            programarPaseAutomatico();
+            return;
+        }
+
+        if (
+            rondaDelPase !== idRonda ||
+            turno !== quien ||
+            !puedeMoverFichas()
+        ) {
+            return;
+        }
+
+        pasarTurnoActual();
+    }, ESPERA_PASE_AUTOMATICO);
 }
 
 // Texto corto con lo que acaba de hacer alguien
@@ -893,7 +992,7 @@ function textoTuTurno() {
         return `${inicio}: ninguna ficha encaja, roba del pozo.`;
     }
 
-    return `${inicio}: no puedes jugar y el pozo está vacío, pasa.`;
+    return `${inicio}: no puedes jugar y el pozo está vacío, pasas el turno.`;
 }
 
 

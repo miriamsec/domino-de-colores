@@ -62,10 +62,8 @@ function jugarFichaEnLado(ficha, lado) {
 }
 
 
-const botonRobar =
-    document.querySelector("#btn-robar");
-
-botonRobar.addEventListener("click", function () {
+// La usan el botón Robar y el propio pozo.
+function robarTurnoActual() {
 
     if (!puedeMoverFichas()) {
         mostrarMensaje(textoEspera());
@@ -93,7 +91,7 @@ botonRobar.addEventListener("click", function () {
 
         } else {
             mostrarMensaje(
-                "La ficha robada no sirve. Debes pasar el turno."
+                "La ficha robada no sirve. Pasas el turno..."
             );
         }
 
@@ -124,17 +122,40 @@ botonRobar.addEventListener("click", function () {
             );
         }
     }
+}
+
+document
+    .querySelector("#btn-robar")
+    .addEventListener("click", robarTurnoActual);
+
+const zonaPozo = document.querySelector(".zona-pozo");
+
+zonaPozo.addEventListener("click", function () {
+    // Inactivo, el pozo es solo decoración y no dice nada.
+    if (zonaPozo.classList.contains("pozo--activo")) {
+        robarTurnoActual();
+    }
 });
 
-const botonPasar =
-    document.querySelector("#btn-pasar");
+zonaPozo.addEventListener("keydown", function (event) {
+    if (
+        zonaPozo.classList.contains("pozo--activo") &&
+        (event.key === "Enter" || event.key === " ")
+    ) {
+        event.preventDefault();
+        robarTurnoActual();
+    }
+});
 
-botonPasar.addEventListener("click", function () {
+// La usan el botón Pasar y el pase automático.
+function pasarTurnoActual() {
 
     if (!puedeMoverFichas()) {
         mostrarMensaje(textoEspera());
         return;
     }
+
+    cancelarPaseAutomatico();
 
     const quien = turno;
     const habiaRobado = haRobadoEsteTurno(quien);
@@ -190,7 +211,11 @@ botonPasar.addEventListener("click", function () {
             );
         }
     }
-});
+}
+
+document
+    .querySelector("#btn-pasar")
+    .addEventListener("click", pasarTurnoActual);
 
 /*
    EMPEZAR UNA RONDA
@@ -253,6 +278,7 @@ function empezarNuevaPartida() {
     // pertenece a la ronda anterior y se descarta.
     idRonda++;
     turnoMaquinaEnEspera = false;
+    cancelarPaseAutomatico();
 
     limpiarArrastreTactil();
     avanzarRondaSiCorresponde();
