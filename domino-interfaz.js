@@ -1,119 +1,40 @@
+// Cuántos puntos lleva cada fila (arriba, centro, abajo)
+// para cada número del 0 al 6.
+const PUNTOS_POR_FILA = [
+    [0, 0, 0],
+    [0, 1, 0],
+    [1, 0, 1],
+    [1, 1, 1],
+    [2, 0, 2],
+    [2, 1, 2],
+    [2, 2, 2]
+];
+
 function crearPuntos(numero) {
     const contenedor = document.createElement("div");
     contenedor.classList.add("patron-puntos");
 
-    const filaArriba = document.createElement("div");
-    const filaCentro = document.createElement("div");
-    const filaAbajo = document.createElement("div");
+    const nombresFilas = ["fila-arriba", "fila-centro", "fila-abajo"];
 
-    filaArriba.classList.add("fila-arriba");
-    filaCentro.classList.add("fila-centro");
-    filaAbajo.classList.add("fila-abajo");
+    nombresFilas.forEach(function (nombreFila, indice) {
+        const fila = document.createElement("div");
+        const cantidad = PUNTOS_POR_FILA[numero][indice];
 
-    contenedor.appendChild(filaArriba);
-    contenedor.appendChild(filaCentro);
-    contenedor.appendChild(filaAbajo);
+        fila.classList.add(nombreFila);
 
-    if (numero === 1) {
-        const punto = document.createElement("div");
-        punto.classList.add("punto");
-        filaCentro.appendChild(punto);
-    }
+        // Las filas con dos puntos los reparten a izquierda y derecha.
+        if (cantidad === 2) {
+            fila.classList.add("fila-doble");
+        }
 
-    if (numero === 2) {
-        const puntoArriba = document.createElement("div");
-        const puntoAbajo = document.createElement("div");
+        for (let i = 0; i < cantidad; i++) {
+            const punto = document.createElement("div");
+            punto.classList.add("punto");
+            fila.appendChild(punto);
+        }
 
-        puntoArriba.classList.add("punto");
-        puntoAbajo.classList.add("punto");
-
-        filaArriba.appendChild(puntoArriba);
-        filaAbajo.appendChild(puntoAbajo);
-    }
-
-    if (numero === 3) {
-        const puntoArriba = document.createElement("div");
-        const puntoCentro = document.createElement("div");
-        const puntoAbajo = document.createElement("div");
-
-        puntoArriba.classList.add("punto");
-        puntoCentro.classList.add("punto");
-        puntoAbajo.classList.add("punto");
-
-        filaArriba.appendChild(puntoArriba);
-        filaCentro.appendChild(puntoCentro);
-        filaAbajo.appendChild(puntoAbajo);
-    }
-
-    if (numero === 4) {
-        const puntoArribaIzquierda = document.createElement("div");
-        const puntoArribaDerecha = document.createElement("div");
-        const puntoAbajoIzquierda = document.createElement("div");
-        const puntoAbajoDerecha = document.createElement("div");
-
-        puntoArribaIzquierda.classList.add("punto");
-        puntoArribaDerecha.classList.add("punto");
-        puntoAbajoIzquierda.classList.add("punto");
-        puntoAbajoDerecha.classList.add("punto");
-
-        filaArriba.classList.add("fila-doble");
-        filaAbajo.classList.add("fila-doble");
-
-        filaArriba.appendChild(puntoArribaIzquierda);
-        filaArriba.appendChild(puntoArribaDerecha);
-        filaAbajo.appendChild(puntoAbajoIzquierda);
-        filaAbajo.appendChild(puntoAbajoDerecha);
-    }
-
-    if (numero === 5) {
-        const puntoArribaIzquierda = document.createElement("div");
-        const puntoArribaDerecha = document.createElement("div");
-        const puntoCentro = document.createElement("div");
-        const puntoAbajoIzquierda = document.createElement("div");
-        const puntoAbajoDerecha = document.createElement("div");
-
-        puntoArribaIzquierda.classList.add("punto");
-        puntoArribaDerecha.classList.add("punto");
-        puntoCentro.classList.add("punto");
-        puntoAbajoIzquierda.classList.add("punto");
-        puntoAbajoDerecha.classList.add("punto");
-
-        filaArriba.classList.add("fila-doble");
-        filaAbajo.classList.add("fila-doble");
-
-        filaArriba.appendChild(puntoArribaIzquierda);
-        filaArriba.appendChild(puntoArribaDerecha);
-        filaCentro.appendChild(puntoCentro);
-        filaAbajo.appendChild(puntoAbajoIzquierda);
-        filaAbajo.appendChild(puntoAbajoDerecha);
-    }
-
-    if (numero === 6) {
-        const puntoArribaIzquierda = document.createElement("div");
-        const puntoArribaDerecha = document.createElement("div");
-        const puntoCentroIzquierda = document.createElement("div");
-        const puntoCentroDerecha = document.createElement("div");
-        const puntoAbajoIzquierda = document.createElement("div");
-        const puntoAbajoDerecha = document.createElement("div");
-
-        puntoArribaIzquierda.classList.add("punto");
-        puntoArribaDerecha.classList.add("punto");
-        puntoCentroIzquierda.classList.add("punto");
-        puntoCentroDerecha.classList.add("punto");
-        puntoAbajoIzquierda.classList.add("punto");
-        puntoAbajoDerecha.classList.add("punto");
-
-        filaArriba.classList.add("fila-doble");
-        filaCentro.classList.add("fila-doble");
-        filaAbajo.classList.add("fila-doble");
-
-        filaArriba.appendChild(puntoArribaIzquierda);
-        filaArriba.appendChild(puntoArribaDerecha);
-        filaCentro.appendChild(puntoCentroIzquierda);
-        filaCentro.appendChild(puntoCentroDerecha);
-        filaAbajo.appendChild(puntoAbajoIzquierda);
-        filaAbajo.appendChild(puntoAbajoDerecha);
-    }
+        contenedor.appendChild(fila);
+    });
 
     return contenedor;
 }
@@ -367,6 +288,12 @@ function actualizarInformacionPartida() {
     infoPozo.textContent = fichasPozo.length;
     infoMaquina.textContent = fichasMaquina.length;
     infoJugador.textContent = fichasJugador.length;
+
+    const infoMano = document.querySelector("#info-mano");
+
+    if (infoMano) {
+        infoMano.textContent = calcularPuntos(fichasJugador);
+    }
 }
 
 function actualizarInterfazVisual() {
@@ -461,13 +388,16 @@ function mostrarResultadoFinal() {
     const ganadorResultado = document.querySelector("#resultado-ganador");
     const perdedorResultado = document.querySelector("#resultado-perdedor");
 
+    // Una ronda no es la partida: la partida se gana al llegar a 100.
+    const queSeGana = hayGanadorDelMatch() ? "la partida" : "la ronda";
+
     if (resultadoPartida === "jugador") {
-        tituloResultado.textContent = "¡Has ganado!";
+        tituloResultado.textContent = `¡Has ganado ${queSeGana}!`;
         ganadorResultado.textContent = "Jugador";
         perdedorResultado.textContent = "Máquina";
 
     } else if (resultadoPartida === "maquina") {
-        tituloResultado.textContent = "Ha ganado la máquina";
+        tituloResultado.textContent = `La máquina gana ${queSeGana}`;
         ganadorResultado.textContent = "Máquina";
         perdedorResultado.textContent = "Jugador";
 
@@ -501,20 +431,16 @@ function mostrarMensajeResultado() {
     actualizarMarcadorSiCorresponde();
     registrarRondaSiCorresponde();
 
+    const queSeGana = hayGanadorDelMatch() ? "la partida" : "la ronda";
+
     if (resultadoPartida === "jugador") {
-        mostrarMensaje(
-            "¡Has ganado la partida!"
-        );
+        mostrarMensaje(`¡Has ganado ${queSeGana}!`);
 
     } else if (resultadoPartida === "maquina") {
-        mostrarMensaje(
-            "La máquina ha ganado la partida."
-        );
+        mostrarMensaje(`La máquina ha ganado ${queSeGana}.`);
 
     } else if (resultadoPartida === "empate") {
-        mostrarMensaje(
-            "La partida ha terminado en empate."
-        );
+        mostrarMensaje("La ronda ha terminado en empate.");
     }
 
     mostrarResultadoFinal();
@@ -975,6 +901,90 @@ function mostrarPuntosEnResultado() {
     if (boton) {
         boton.textContent =
             hayGanadorDelMatch() ? "Nueva partida" : "Siguiente ronda";
+    }
+
+    mostrarDetallePuntos();
+    mostrarBarrasPuntos();
+}
+
+// "6|4 + 2|1 = 13" a partir de una mano.
+function sumaDeMano(mano) {
+    if (mano.length === 0) {
+        return "0";
+    }
+
+    const fichas = mano
+        .map(ficha => `${ficha.numeroA}|${ficha.numeroB}`)
+        .join(" + ");
+
+    return `${fichas} = ${calcularPuntos(mano)}`;
+}
+
+// Explica de dónde salen los puntos de la ronda.
+function mostrarDetallePuntos() {
+    const detalle = document.querySelector("#resultado-detalle");
+
+    if (!detalle) {
+        return;
+    }
+
+    const puntosJugador = calcularPuntos(fichasJugador);
+    const puntosMaquina = calcularPuntos(fichasMaquina);
+
+    // Si a los dos les quedan fichas, la ronda terminó bloqueada.
+    const bloqueada =
+        fichasJugador.length > 0 && fichasMaquina.length > 0;
+
+    if (bloqueada) {
+        let conclusion;
+
+        if (resultadoPartida === "empate") {
+            conclusion = "Empate a puntos: nadie suma.";
+        } else if (resultadoPartida === "jugador") {
+            conclusion =
+                `Tienes menos, así que ganas y te llevas los ${puntosMaquina} de la máquina.`;
+        } else {
+            conclusion =
+                `La máquina tiene menos, así que gana y se lleva tus ${puntosJugador}.`;
+        }
+
+        detalle.textContent =
+            "Ronda bloqueada: el pozo está vacío y nadie puede jugar. " +
+            `Tu mano: ${sumaDeMano(fichasJugador)} puntos. ` +
+            `Máquina: ${sumaDeMano(fichasMaquina)} puntos. ` +
+            conclusion;
+        return;
+    }
+
+    if (resultadoPartida === "jugador") {
+        detalle.textContent =
+            "Te has quedado sin fichas. Sumas lo que vale la mano de la máquina: " +
+            `${sumaDeMano(fichasMaquina)} puntos.`;
+    } else {
+        detalle.textContent =
+            "La máquina se ha quedado sin fichas. Suma lo que vale tu mano: " +
+            `${sumaDeMano(fichasJugador)} puntos.`;
+    }
+}
+
+function mostrarBarrasPuntos() {
+    const barras = [
+        ["jugador", rondas.jugador],
+        ["maquina", rondas.maquina]
+    ];
+
+    for (const [quien, puntos] of barras) {
+        const relleno = document.querySelector(`.barra-${quien}`);
+        const valor = document.querySelector(`#barra-valor-${quien}`);
+
+        if (relleno) {
+            const porcentaje = Math.min(100, (puntos / PUNTOS_OBJETIVO) * 100);
+            relleno.style.width = porcentaje + "%";
+        }
+
+        if (valor) {
+            valor.textContent = `${puntos}/${PUNTOS_OBJETIVO}`;
+        }
     }
 }
 

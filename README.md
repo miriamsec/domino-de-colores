@@ -81,9 +81,22 @@ La ronda termina cuando uno de los dos jugadores se queda sin fichas, o cuando q
 - Gana quien tenga menos puntos.
 - Si los dos tienen los mismos puntos, la ronda termina en empate.
 
-### Partidas a 100 puntos
+## Sistema de puntos
 
-Cada ronda, quien gana suma los puntos de las fichas que le quedan al rival. Gana la partida el primero que llegue a **100 puntos**.
+Una **partida** se juega a varias **rondas**. Gana la partida el primero que llegue a **100 puntos**.
+
+1. **Cada ficha vale la suma de sus dos mitades.** `6|4` vale 10 puntos y `0|0` vale 0.
+2. **Quien gana la ronda se lleva los puntos de las fichas que le quedan al rival.** Las fichas propias no cuentan.
+   > Ganas y a la máquina le quedan `5|3` y `2|1` → sumas 8 + 3 = **11 puntos**.
+3. **En una ronda bloqueada** se cuentan las dos manos: gana quien tiene menos y se lleva los puntos del rival.
+   > Tú tienes 7 puntos en la mano y la máquina 12 → ganas tú y sumas **12**.
+4. **En un empate nadie suma.**
+
+Por eso conviene quitarse pronto las fichas altas: si pierdes la ronda, son las que más puntos le dan al rival.
+
+Durante la partida, el panel de información muestra los puntos acumulados de cada uno y lo que vale tu mano en ese momento. Al terminar una ronda, el resultado explica de dónde salen los puntos (por ejemplo, `5|3 + 2|1 = 11`) y unas barras muestran lo que le falta a cada uno para llegar a 100.
+
+### Rondas y partidas
 
 - Al terminar una ronda aparece el botón **Siguiente ronda**, que reparte de nuevo y conserva los puntos.
 - El botón **Nueva partida**, a mitad de ronda, empieza de cero (pide confirmación si ya hay puntos).
@@ -99,6 +112,17 @@ El juego guarda un marcador con las victorias y derrotas del jugador en `localSt
 Los sonidos se generan con la Web Audio API, sin archivos de audio: colocar ficha, robar, combos de color, victoria y derrota. Se pueden quitar con el botón **Sonido**.
 
 Los combos de color muestran un cartel y un destello de colores en el tablero, la última ficha colocada se resalta y al ganar sale confeti (salvo si el sistema tiene activado "reducir movimiento").
+
+### Cursor dinámico
+
+Con ratón, la flecha se cambia por una mano que apunta a la pantalla:
+
+- Se inclina según hacia dónde la muevas y vuelve a su sitio al pararse.
+- Deja una estela con los cuatro colores del juego.
+- Se ilumina con un anillo dorado sobre lo que se puede tocar (botones, fichas jugables, extremos del tablero).
+- Al hacer clic se encoge un poco y lanza una onda de color.
+
+La punta del dedo está siempre exactamente donde está el ratón, así que la animación no resta precisión. Mientras se arrastra una ficha, el navegador muestra su propio cursor de arrastre. En pantallas táctiles y con "reducir movimiento" activado se usa el cursor normal.
 
 ## Pantallas
 
@@ -123,6 +147,16 @@ El proyecto no necesita instalación ni dependencias externas.
 
 También se puede ejecutar con una extensión como Live Server desde Visual Studio Code.
 
+## Pruebas
+
+Las reglas del juego tienen pruebas automáticas. Solo hace falta tener [Node.js](https://nodejs.org/) instalado (no hay que instalar ninguna librería):
+
+```bash
+npm test
+```
+
+Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda y los puntos, y además simulan 9000 rondas completas (3000 por dificultad) para asegurarse de que ninguna se queda atascada ni se pierden fichas.
+
 ## Estructura del proyecto
 
 | Archivo | Contenido |
@@ -134,6 +168,9 @@ También se puede ejecutar con una extensión como Live Server desde Visual Stud
 | `domino-controles.js` | Botones y acciones del jugador. Contiene `jugarFichaEnLado()`, que usan todas las formas de colocar una ficha, y `empezarNuevaPartida()`. |
 | `domino-arrastre.js` | Arrastrar y soltar con ratón (HTML Drag and Drop API), con el dedo (Pointer Events), con toques y con teclado. |
 | `domino-sonidos.js` | Sonidos del juego generados con la Web Audio API. |
+| `domino-cursor.js` | Cursor dinámico con forma de mano para el ratón. |
+| `tests/logica.test.js` | Pruebas automáticas de las reglas (`npm test`). |
+| `package.json` | Solo define el comando `npm test`; el juego no tiene dependencias. |
 | `fondo-madera.png` | Textura del marco del tablero. |
 | `fondonegro.png` | Fondo de la zona central del tablero. |
 | `inicio nuevo/logo-domuno.png` | Logo principal del juego. |
@@ -165,3 +202,6 @@ También se puede ejecutar con una extensión como Live Server desde Visual Stud
 12. Arrastrar y soltar con ratón y táctil, además de toques, doble clic y teclado.
 13. Sonidos y animaciones de combos, fichas colocadas y victoria.
 14. Diseño adaptable a ordenador, tablet y móvil.
+15. Desglose de puntos al final de cada ronda y barras de progreso hasta 100.
+16. Cursor dinámico con forma de mano.
+17. Pruebas automáticas de las reglas.

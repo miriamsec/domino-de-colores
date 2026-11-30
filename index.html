@@ -16,7 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap"
         rel="stylesheet">
 
 
@@ -224,30 +224,64 @@
 
 
                 <li>
-
-                    Gana quien se queda primero sin fichas.
-
-                </li>
-
-
-                <li>
-
-                    Si la partida se bloquea,
-                    gana quien tenga menos puntos
-                    en su mano.
-
-                    Si ambos jugadores tienen
-                    la misma cantidad de puntos,
-                    la partida termina en empate.
+                    Gana la ronda quien se queda primero sin fichas.
                 </li>
 
                 <li>
-                    Quien gana una ronda suma los puntos
-                    de las fichas que le quedan al rival.
-                    Gana la partida el primero en llegar
-                    a <strong>100 puntos</strong>.
+                    Si la ronda se <strong>bloquea</strong> (el pozo está vacío
+                    y nadie puede jugar), gana quien tenga menos puntos
+                    en la mano. Si los dos tienen los mismos, es empate.
                 </li>
             </ul>
+
+            <section class="reglas-puntos" aria-labelledby="titulo-reglas-puntos">
+                <h3 id="titulo-reglas-puntos">Cómo se cuentan los puntos</h3>
+
+                <ol>
+                    <li>
+                        <strong>Cada ficha vale la suma de sus dos mitades.</strong>
+                        <span class="ejemplo-puntos">
+                            <span class="mini-ficha">6|4</span> = 10 puntos ·
+                            <span class="mini-ficha">0|0</span> = 0 puntos
+                        </span>
+                    </li>
+
+                    <li>
+                        <strong>Quien gana la ronda se lleva los puntos de las fichas
+                        que le quedan al rival.</strong> Tus propias fichas no
+                        cuentan.
+                        <span class="ejemplo-puntos">
+                            Si ganas y a la máquina le quedan
+                            <span class="mini-ficha">5|3</span> y
+                            <span class="mini-ficha">2|1</span>,
+                            sumas 8 + 3 = <strong>11 puntos</strong>.
+                        </span>
+                    </li>
+
+                    <li>
+                        <strong>En una ronda bloqueada</strong> se cuentan las dos
+                        manos: gana quien tiene menos y se lleva los puntos del rival.
+                        <span class="ejemplo-puntos">
+                            Tú tienes 7 puntos en la mano y la máquina 12:
+                            ganas tú y sumas <strong>12</strong>.
+                        </span>
+                    </li>
+
+                    <li>
+                        <strong>En un empate nadie suma.</strong>
+                    </li>
+
+                    <li>
+                        Los puntos se van acumulando ronda tras ronda.
+                        <strong>Gana la partida el primero en llegar a 100.</strong>
+                    </li>
+                </ol>
+
+                <p class="consejo-puntos">
+                    Consejo: quítate pronto las fichas altas. Si pierdes la ronda,
+                    son las que más puntos le dan al rival.
+                </p>
+            </section>
 
 
             <label for="check-reglas" class="boton-menu boton-cerrar-reglas">
@@ -551,9 +585,14 @@
                         <span id="info-ronda"></span>
                     </p>
 
-                    <p>
-                        Puntos (a 100):
+                    <p title="Tus puntos / puntos de la máquina. Gana la partida el primero en llegar a 100.">
+                        Puntos (tú / máq.):
                         <span id="info-puntos"></span>
+                    </p>
+
+                    <p title="Lo que vale tu mano ahora. Si pierdes la ronda, la máquina suma estos puntos.">
+                        Puntos en tu mano:
+                        <span id="info-mano"></span>
                     </p>
 
 
@@ -655,7 +694,7 @@
 
 
                 <h2>
-                    Resultado de la partida
+                    Resultado de la ronda
                 </h2>
 
 
@@ -677,6 +716,21 @@
                 </p>
 
                 <p id="resultado-ronda" class="resultado-puntos"></p>
+
+                <p id="resultado-detalle" class="resultado-detalle"></p>
+
+                <div class="barras-puntos" aria-hidden="true">
+                    <div class="barra-puntos">
+                        <span class="barra-nombre">Tú</span>
+                        <span class="barra-fondo"><span class="barra-relleno barra-jugador"></span></span>
+                        <span class="barra-valor" id="barra-valor-jugador"></span>
+                    </div>
+                    <div class="barra-puntos">
+                        <span class="barra-nombre">Máquina</span>
+                        <span class="barra-fondo"><span class="barra-relleno barra-maquina"></span></span>
+                        <span class="barra-valor" id="barra-valor-maquina"></span>
+                    </div>
+                </div>
 
                 <p id="resultado-total" class="resultado-puntos"></p>
 
@@ -703,6 +757,8 @@
     <script src="domino-interfaz.js"></script>
 
     <script src="domino-controles.js"></script>
+
+    <script src="domino-cursor.js"></script>
 
 
 </body>

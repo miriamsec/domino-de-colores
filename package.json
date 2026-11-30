@@ -1,0 +1,9 @@
+{
+  "name": "domuno",
+  "version": "1.0.0",
+  "description": "DomUno: dominó de colores con mecánicas inspiradas en UNO",
+  "private": true,
+  "scripts": {
+    "test": "node tests/logica.test.js"
+  }
+}
