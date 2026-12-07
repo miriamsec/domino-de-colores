@@ -75,7 +75,6 @@ function crearFichaOculta() {
 
 let fichaSeleccionada = null;
 
-
 /* ---------- Modo de juego: nombres y mano visible ---------- */
 
 function enModoDos() {
@@ -128,8 +127,7 @@ function mostrarFichasJugador() {
 
     // La ficha recién robada se marca mientras se decide
     // si jugarla o guardársela.
-    const fichaRobada =
-        turno === ladoVisible ? fichaRobadaDe(ladoVisible) : null;
+    const fichaRobada = turno === ladoVisible ? fichaRobadaDe(ladoVisible) : null;
 
     for (const ficha of manoDe(ladoVisible)) {
         // Mientras se pasa el dispositivo, la mano va boca abajo.
@@ -177,10 +175,7 @@ function mostrarFichasJugador() {
         zonaFichasJugador.appendChild(fichaVisual);
     }
 
-    if (
-        posicionConFoco !== -1 &&
-        zonaFichasJugador.children.length > 0
-    ) {
+    if (posicionConFoco !== -1 && zonaFichasJugador.children.length > 0) {
         const nuevaPosicion = Math.min(
             posicionConFoco,
             zonaFichasJugador.children.length - 1
@@ -203,21 +198,14 @@ function seleccionarFicha(ficha) {
     // Volver a tocar la ficha seleccionada la deselecciona.
     if (fichaSeleccionada === ficha) {
         fichaSeleccionada = null;
-        mostrarMensaje(
-            "Arrastra una ficha a un extremo del tablero."
-        );
-
+        mostrarMensaje("Arrastra una ficha a un extremo del tablero.");
     } else {
         fichaSeleccionada = ficha;
 
         if (esJugable(ficha)) {
-            mostrarMensaje(
-                "Ahora toca el extremo del tablero donde quieres ponerla."
-            );
+            mostrarMensaje("Ahora toca el extremo del tablero donde quieres ponerla.");
         } else {
-            mostrarMensaje(
-                "Esa ficha no encaja en ningún extremo."
-            );
+            mostrarMensaje("Esa ficha no encaja en ningún extremo.");
         }
     }
 
@@ -235,18 +223,14 @@ function jugarFichaAutomatica(ficha) {
 
     if (izquierda && !derecha) {
         jugarFichaEnLado(ficha, "izquierda");
-
     } else if (derecha && !izquierda) {
         jugarFichaEnLado(ficha, "derecha");
-
     } else if (izquierda && derecha) {
         // Encaja en los dos lados: que el jugador elija.
         fichaSeleccionada = ficha;
         mostrarFichasJugador();
         actualizarZonasExtremos();
-        mostrarMensaje(
-            "Esa ficha encaja en los dos extremos. Elige uno."
-        );
+        mostrarMensaje("Esa ficha encaja en los dos extremos. Elige uno.");
     }
 }
 
@@ -254,9 +238,11 @@ function mostrarFichasMaquina() {
     const zonaFichasMaquina = document.querySelector(".fichas-maquina");
     zonaFichasMaquina.innerHTML = "";
 
-    for (const ficha of manoDe(rivalDe(ladoVisible))) {
-        const fichaVisual = crearFichaOculta();
-        zonaFichasMaquina.appendChild(fichaVisual);
+    // El rival se ve boca abajo: solo importa cuántas fichas tiene.
+    const cantidad = manoDe(rivalDe(ladoVisible)).length;
+
+    for (let i = 0; i < cantidad; i++) {
+        zonaFichasMaquina.appendChild(crearFichaOculta());
     }
 }
 
@@ -264,32 +250,20 @@ function mostrarFichasPozo() {
     const zonaFichasPozo = document.querySelector(".fichas-pozo");
     zonaFichasPozo.innerHTML = "";
 
-    const rotaciones = [
-        -12, 8, -5, 14, -9, 4, 11,
-        -3, 7, -14, 2, 9, -6, 5
-    ];
+    const rotaciones = [-12, 8, -5, 14, -9, 4, 11, -3, 7, -14, 2, 9, -6, 5];
 
-    const posicionesX = [
-        5, 40, 75, 20, 100, 55, 120,
-        10, 85, 35, 110, 25, 70, 125
-    ];
+    const posicionesX = [5, 40, 75, 20, 100, 55, 120, 10, 85, 35, 110, 25, 70, 125];
 
-    const posicionesY = [
-        5, 12, 3, 42, 30, 58, 10,
-        72, 65, 20, 48, 78, 38, 28
-    ];
+    const posicionesY = [5, 12, 3, 42, 30, 58, 10, 72, 65, 20, 48, 78, 38, 28];
 
     for (let i = 0; i < fichasPozo.length; i++) {
         const fichaVisual = crearFichaOculta();
 
-        fichaVisual.style.left =
-            posicionesX[i % posicionesX.length] + "px";
+        fichaVisual.style.left = posicionesX[i % posicionesX.length] + "px";
 
-        fichaVisual.style.top =
-            posicionesY[i % posicionesY.length] + "px";
+        fichaVisual.style.top = posicionesY[i % posicionesY.length] + "px";
 
-        fichaVisual.style.transform =
-            `rotate(${rotaciones[i % rotaciones.length]}deg)`;
+        fichaVisual.style.transform = `rotate(${rotaciones[i % rotaciones.length]}deg)`;
 
         zonaFichasPozo.appendChild(fichaVisual);
     }
@@ -300,9 +274,7 @@ function mostrarTablero() {
     zonaTablero.innerHTML = "";
 
     // Hueco del extremo izquierdo (zona donde soltar fichas).
-    zonaTablero.appendChild(
-        crearExtremoTablero("izquierda")
-    );
+    zonaTablero.appendChild(crearExtremoTablero("izquierda"));
 
     for (const ficha of tablero) {
         const fichaVisual = crearFichaVisual(ficha);
@@ -316,9 +288,7 @@ function mostrarTablero() {
     }
 
     // Hueco del extremo derecho.
-    zonaTablero.appendChild(
-        crearExtremoTablero("derecha")
-    );
+    zonaTablero.appendChild(crearExtremoTablero("derecha"));
 
     actualizarZonasExtremos();
 }
@@ -342,9 +312,7 @@ function actualizarInformacionPartida() {
     const infoMano = document.querySelector("#info-mano");
 
     if (infoMano) {
-        infoMano.textContent = pasePendiente
-            ? "?"
-            : calcularPuntos(manoDe(ladoVisible));
+        infoMano.textContent = pasePendiente ? "?" : calcularPuntos(manoDe(ladoVisible));
     }
 
     actualizarTextosDeModo();
@@ -369,7 +337,10 @@ function actualizarTextosDeModo() {
     ponerTexto("#etiqueta-rival", dos ? `Fichas del ${otro}:` : "Fichas de la máquina:");
     ponerTexto("#etiqueta-jugador", dos ? `Fichas del ${yo}:` : "Fichas del jugador:");
     ponerTexto("#etiqueta-puntos", dos ? "Puntos (J1 / J2):" : "Puntos (tú / máq.):");
-    ponerTexto("#etiqueta-mano", dos ? `Puntos en la mano del ${yo}:` : "Puntos en tu mano:");
+    ponerTexto(
+        "#etiqueta-mano",
+        dos ? `Puntos en la mano del ${yo}:` : "Puntos en tu mano:"
+    );
     ponerTexto("#barra-nombre-jugador", dos ? "Jugador 1" : "Tú");
     ponerTexto("#barra-nombre-maquina", dos ? "Jugador 2" : "Máquina");
 
@@ -403,10 +374,7 @@ function actualizarTextosDeModo() {
     }
 
     document.querySelectorAll(".opcion-modo").forEach(function (boton) {
-        boton.setAttribute(
-            "aria-pressed",
-            String(boton.dataset.modo === modoJuego)
-        );
+        boton.setAttribute("aria-pressed", String(boton.dataset.modo === modoJuego));
     });
 }
 
@@ -451,65 +419,52 @@ function mostrarMensajeEfecto() {
         if (ultimoEfecto.tipo === "bloqueo") {
             mostrarMensaje(
                 `${quien} hace coincidir número y color: ` +
-                `${rival} pierde el turno. ${quien} vuelve a jugar.`
+                    `${rival} pierde el turno. ${quien} vuelve a jugar.`
             );
         } else {
             mostrarMensaje(
                 `Doble con número y color: ${rival} pierde el turno` +
-                textoFichasRobadas(ultimoEfecto.cantidad, "roba") +
-                `. ${quien} vuelve a jugar.`
+                    textoFichasRobadas(ultimoEfecto.cantidad, "roba") +
+                    `. ${quien} vuelve a jugar.`
             );
         }
 
         return true;
     }
 
-    if (
-        ultimoEfecto.tipo === "bloqueo" &&
-        ultimoEfecto.jugador === "jugador"
-    ) {
+    if (ultimoEfecto.tipo === "bloqueo" && ultimoEfecto.jugador === "jugador") {
         mostrarMensaje(
             "Coinciden número y color. " +
-            "La máquina pierde su turno. " +
-            "Vuelves a jugar."
+                "La máquina pierde su turno. " +
+                "Vuelves a jugar."
         );
         return true;
     }
 
-    if (
-        ultimoEfecto.tipo === "bloqueo" &&
-        ultimoEfecto.jugador === "maquina"
-    ) {
+    if (ultimoEfecto.tipo === "bloqueo" && ultimoEfecto.jugador === "maquina") {
         mostrarMensaje(
-            "La máquina ha hecho coincidir " +
-            "número y color. Pierdes tu turno."
+            "La máquina ha hecho coincidir " + "número y color. Pierdes tu turno."
         );
         return true;
     }
 
-    if (
-        ultimoEfecto.tipo === "bloqueo-roba2" &&
-        ultimoEfecto.jugador === "jugador"
-    ) {
+    if (ultimoEfecto.tipo === "bloqueo-roba2" && ultimoEfecto.jugador === "jugador") {
         mostrarMensaje(
             "Doble con número y color. " +
-            "La máquina pierde turno" +
-            textoFichasRobadas(ultimoEfecto.cantidad, "roba") +
-            ". Vuelves a jugar."
+                "La máquina pierde turno" +
+                textoFichasRobadas(ultimoEfecto.cantidad, "roba") +
+                ". Vuelves a jugar."
         );
         return true;
     }
 
-    if (
-        ultimoEfecto.tipo === "bloqueo-roba2" &&
-        ultimoEfecto.jugador === "maquina"
-    ) {
+    if (ultimoEfecto.tipo === "bloqueo-roba2" && ultimoEfecto.jugador === "maquina") {
         mostrarMensaje(
             "La máquina ha jugado un doble " +
-            "coincidiendo número y color. " +
-            "Pierdes tu turno" +
-            textoFichasRobadas(ultimoEfecto.cantidad, "robas") +
-            "."
+                "coincidiendo número y color. " +
+                "Pierdes tu turno" +
+                textoFichasRobadas(ultimoEfecto.cantidad, "robas") +
+                "."
         );
         return true;
     }
@@ -529,21 +484,17 @@ function mostrarResultadoFinal() {
     if (enModoDos() && resultadoPartida !== "empate") {
         const perdedor = rivalDe(resultadoPartida);
 
-        tituloResultado.textContent =
-            `¡${nombreDe(resultadoPartida)} gana ${queSeGana}!`;
+        tituloResultado.textContent = `¡${nombreDe(resultadoPartida)} gana ${queSeGana}!`;
         ganadorResultado.textContent = nombreDe(resultadoPartida);
         perdedorResultado.textContent = nombreDe(perdedor);
-
     } else if (resultadoPartida === "jugador") {
         tituloResultado.textContent = `¡Has ganado ${queSeGana}!`;
         ganadorResultado.textContent = "Jugador";
         perdedorResultado.textContent = "Máquina";
-
     } else if (resultadoPartida === "maquina") {
         tituloResultado.textContent = `La máquina gana ${queSeGana}`;
         ganadorResultado.textContent = "Máquina";
         perdedorResultado.textContent = "Jugador";
-
     } else if (resultadoPartida === "empate") {
         tituloResultado.textContent = "Empate";
         ganadorResultado.textContent = "Ninguno";
@@ -581,13 +532,10 @@ function mostrarMensajeResultado() {
 
     if (enModoDos() && resultadoPartida !== "empate") {
         mostrarMensaje(`¡${nombreDe(resultadoPartida)} gana ${queSeGana}!`);
-
     } else if (resultadoPartida === "jugador") {
         mostrarMensaje(`¡Has ganado ${queSeGana}!`);
-
     } else if (resultadoPartida === "maquina") {
         mostrarMensaje(`La máquina ha ganado ${queSeGana}.`);
-
     } else if (resultadoPartida === "empate") {
         mostrarMensaje("La ronda ha terminado en empate.");
     }
@@ -601,9 +549,7 @@ function cargarMarcador() {
     // Todo dentro del try: en modo privado o con el almacenamiento
     // bloqueado, localStorage puede lanzar un error al leer.
     try {
-        const datos = JSON.parse(
-            localStorage.getItem(CLAVE_MARCADOR)
-        );
+        const datos = JSON.parse(localStorage.getItem(CLAVE_MARCADOR));
 
         if (datos) {
             return {
@@ -626,10 +572,7 @@ let marcadorRegistrado = false;
 
 function guardarMarcador() {
     try {
-        localStorage.setItem(
-            CLAVE_MARCADOR,
-            JSON.stringify(marcador)
-        );
+        localStorage.setItem(CLAVE_MARCADOR, JSON.stringify(marcador));
     } catch (error) {
         // No pasa nada si no se puede guardar.
     }
@@ -639,16 +582,12 @@ function mostrarMarcador() {
     const elementoMarcador = document.querySelector("#info-marcador");
 
     if (elementoMarcador) {
-        elementoMarcador.textContent =
-            `${marcador.victorias} / ${marcador.derrotas}`;
+        elementoMarcador.textContent = `${marcador.victorias} / ${marcador.derrotas}`;
     }
 }
 
 function actualizarMarcadorSiCorresponde() {
-    if (
-        marcadorRegistrado ||
-        !partidaTerminada
-    ) {
+    if (marcadorRegistrado || !partidaTerminada) {
         return;
     }
 
@@ -661,7 +600,6 @@ function actualizarMarcadorSiCorresponde() {
 
     if (resultadoPartida === "jugador") {
         marcador.victorias++;
-
     } else if (resultadoPartida === "maquina") {
         marcador.derrotas++;
     }
@@ -679,9 +617,7 @@ function actualizarIndicadorTurno() {
         .querySelector(".tablero-central")
         .classList.toggle("tablero--espera", esperando);
 
-    document
-        .querySelector(".fichas-jugador")
-        .classList.toggle("mano--espera", esperando);
+    document.querySelector(".fichas-jugador").classList.toggle("mano--espera", esperando);
 }
 
 // El pozo funciona como el botón Robar: solo se ilumina y
@@ -718,20 +654,14 @@ function activarControlesJugador() {
         return;
     }
 
-    const jugables =
-        obtenerFichasJugables(manoDe(turno));
+    const jugables = obtenerFichasJugables(manoDe(turno));
     const haRobado = haRobadoEsteTurno(turno);
 
-    const puedeRobar =
-        jugables.length === 0 &&
-        !haRobado &&
-        fichasPozo.length > 0;
+    const puedeRobar = jugables.length === 0 && !haRobado && fichasPozo.length > 0;
 
     // Sin jugada posible (tras robar o con el pozo vacío) se pasa
     // solo: no hay nada que decidir.
-    const debePasar =
-        jugables.length === 0 &&
-        (haRobado || fichasPozo.length === 0);
+    const debePasar = jugables.length === 0 && (haRobado || fichasPozo.length === 0);
 
     // Tras robar una ficha que encaja, se elige: jugarla o
     // guardársela y pasar. Es para lo único que sirve el botón Pasar.
@@ -786,11 +716,7 @@ function programarPaseAutomatico() {
             return;
         }
 
-        if (
-            rondaDelPase !== idRonda ||
-            turno !== quien ||
-            !puedeMoverFichas()
-        ) {
+        if (rondaDelPase !== idRonda || turno !== quien || !puedeMoverFichas()) {
             return;
         }
 
@@ -804,9 +730,7 @@ function describirJugada(quien, haJugado, haRobado) {
     const nombre = nombreDe(quien);
 
     if (!haJugado) {
-        return haRobado
-            ? `${nombre} ha robado y pasa. `
-            : `${nombre} pasa. `;
+        return haRobado ? `${nombre} ha robado y pasa. ` : `${nombre} pasa. `;
     }
 
     const lado =
@@ -927,17 +851,11 @@ function ejecutarTurnoMaquinaVisual(previo = "") {
 
     turnoMaquinaEnEspera = false;
 
-    mostrarMensaje(
-        (previo ? previo + " " : "") + "La máquina está pensando..."
-    );
+    mostrarMensaje((previo ? previo + " " : "") + "La máquina está pensando...");
 
     const rondaDeEsteTurno = idRonda;
 
-    const tiempoPensamiento =
-        2000 +
-        Math.floor(
-            Math.random() * 1501
-        );
+    const tiempoPensamiento = 2000 + Math.floor(Math.random() * 1501);
 
     setTimeout(function () {
         if (rondaDeEsteTurno !== idRonda) {
@@ -984,19 +902,13 @@ function ejecutarTurnoMaquinaVisual(previo = "") {
 
         activarControlesJugador();
 
-        mostrarMensaje(
-            describirJugada("maquina", haJugado, haRobado) +
-            textoTuTurno()
-        );
-
+        mostrarMensaje(describirJugada("maquina", haJugado, haRobado) + textoTuTurno());
     }, tiempoPensamiento);
 }
 
 // Indicación para el jugador según lo que puede hacer.
 function textoTuTurno() {
-    const inicio = enModoDos()
-        ? `Turno del ${etiquetaDe(turno)}`
-        : "Tu turno";
+    const inicio = enModoDos() ? `Turno del ${etiquetaDe(turno)}` : "Tu turno";
 
     if (obtenerFichasJugables(manoDe(turno)).length > 0) {
         return haRobadoEsteTurno(turno)
@@ -1010,7 +922,6 @@ function textoTuTurno() {
 
     return `${inicio}: no puedes jugar y el pozo está vacío, pasas el turno.`;
 }
-
 
 /*
    PASAR EL DISPOSITIVO (modo 2 jugadores)
@@ -1077,9 +988,7 @@ function cargarRondas() {
     };
 
     try {
-        const datos = JSON.parse(
-            localStorage.getItem(CLAVE_RONDAS)
-        );
+        const datos = JSON.parse(localStorage.getItem(CLAVE_RONDAS));
 
         if (!datos) {
             return vacio;
@@ -1091,7 +1000,6 @@ function cargarRondas() {
             ronda: datos.ronda || 1,
             rondaTerminada: Boolean(datos.rondaTerminada)
         };
-
     } catch (error) {
         return vacio;
     }
@@ -1099,20 +1007,14 @@ function cargarRondas() {
 
 function guardarRondas() {
     try {
-        localStorage.setItem(
-            CLAVE_RONDAS,
-            JSON.stringify(rondas)
-        );
+        localStorage.setItem(CLAVE_RONDAS, JSON.stringify(rondas));
     } catch (error) {
         // No pasa nada si no se puede guardar.
     }
 }
 
 function hayGanadorDelMatch() {
-    return (
-        rondas.jugador >= PUNTOS_OBJETIVO ||
-        rondas.maquina >= PUNTOS_OBJETIVO
-    );
+    return rondas.jugador >= PUNTOS_OBJETIVO || rondas.maquina >= PUNTOS_OBJETIVO;
 }
 
 const rondas = cargarRondas();
@@ -1178,8 +1080,7 @@ function mostrarRondas() {
     const elementoRonda = document.querySelector("#info-ronda");
 
     if (elementoPuntos) {
-        elementoPuntos.textContent =
-            `${rondas.jugador} / ${rondas.maquina}`;
+        elementoPuntos.textContent = `${rondas.jugador} / ${rondas.maquina}`;
     }
 
     if (elementoRonda) {
@@ -1197,20 +1098,19 @@ function mostrarPuntosEnResultado() {
     }
 
     if (resultadoPartida === "empate") {
-        elementoRonda.textContent =
-            "Empate: nadie suma puntos esta ronda.";
+        elementoRonda.textContent = "Empate: nadie suma puntos esta ronda.";
     } else {
         const quien = enModoDos()
             ? `${nombreDe(resultadoPartida)} suma`
-            : resultadoPartida === "jugador" ? "Sumas" : "La máquina suma";
+            : resultadoPartida === "jugador"
+              ? "Sumas"
+              : "La máquina suma";
 
-        elementoRonda.textContent =
-            `${quien} ${puntosDeEstaRonda} puntos.`;
+        elementoRonda.textContent = `${quien} ${puntosDeEstaRonda} puntos.`;
     }
 
     if (enModoDos()) {
-        const lider =
-            rondas.jugador >= rondas.maquina ? "jugador" : "maquina";
+        const lider = rondas.jugador >= rondas.maquina ? "jugador" : "maquina";
 
         elementoTotal.textContent = hayGanadorDelMatch()
             ? `¡${nombreDe(lider)} llega a ${PUNTOS_OBJETIVO} y gana la partida ` +
@@ -1218,7 +1118,6 @@ function mostrarPuntosEnResultado() {
               `${Math.min(rondas.jugador, rondas.maquina)}!`
             : `Puntos: Jugador 1 ${rondas.jugador} – ${rondas.maquina} Jugador 2 ` +
               `(gana quien llegue a ${PUNTOS_OBJETIVO}).`;
-
     } else if (hayGanadorDelMatch()) {
         elementoTotal.textContent =
             rondas.jugador >= PUNTOS_OBJETIVO
@@ -1233,8 +1132,7 @@ function mostrarPuntosEnResultado() {
     }
 
     if (boton) {
-        boton.textContent =
-            hayGanadorDelMatch() ? "Nueva partida" : "Siguiente ronda";
+        boton.textContent = hayGanadorDelMatch() ? "Nueva partida" : "Siguiente ronda";
     }
 
     mostrarDetallePuntos();
@@ -1247,9 +1145,7 @@ function sumaDeMano(mano) {
         return "0";
     }
 
-    const fichas = mano
-        .map(ficha => `${ficha.numeroA}|${ficha.numeroB}`)
-        .join(" + ");
+    const fichas = mano.map(ficha => `${ficha.numeroA}|${ficha.numeroB}`).join(" + ");
 
     return `${fichas} = ${calcularPuntos(mano)}`;
 }
@@ -1266,8 +1162,7 @@ function mostrarDetallePuntos() {
     const puntosMaquina = calcularPuntos(fichasMaquina);
 
     // Si a los dos les quedan fichas, la ronda terminó bloqueada.
-    const bloqueada =
-        fichasJugador.length > 0 && fichasMaquina.length > 0;
+    const bloqueada = fichasJugador.length > 0 && fichasMaquina.length > 0;
 
     if (enModoDos()) {
         detalle.textContent = detallePuntosDosJugadores(bloqueada);
@@ -1280,11 +1175,9 @@ function mostrarDetallePuntos() {
         if (resultadoPartida === "empate") {
             conclusion = "Empate a puntos: nadie suma.";
         } else if (resultadoPartida === "jugador") {
-            conclusion =
-                `Tienes menos, así que ganas y te llevas los ${puntosMaquina} de la máquina.`;
+            conclusion = `Tienes menos, así que ganas y te llevas los ${puntosMaquina} de la máquina.`;
         } else {
-            conclusion =
-                `La máquina tiene menos, así que gana y se lleva tus ${puntosJugador}.`;
+            conclusion = `La máquina tiene menos, así que gana y se lleva tus ${puntosJugador}.`;
         }
 
         detalle.textContent =
@@ -1312,14 +1205,16 @@ function detallePuntosDosJugadores(bloqueada) {
         `Jugador 2: ${sumaDeMano(fichasMaquina)} puntos. `;
 
     if (bloqueada) {
-        const conclusion = resultadoPartida === "empate"
-            ? "Empate a puntos: nadie suma."
-            : `${nombreDe(resultadoPartida)} tiene menos, así que gana ` +
-              `y se lleva los puntos del ${nombreDe(rivalDe(resultadoPartida))}.`;
+        const conclusion =
+            resultadoPartida === "empate"
+                ? "Empate a puntos: nadie suma."
+                : `${nombreDe(resultadoPartida)} tiene menos, así que gana ` +
+                  `y se lleva los puntos del ${nombreDe(rivalDe(resultadoPartida))}.`;
 
         return (
             "Ronda bloqueada: el pozo está vacío y nadie puede jugar. " +
-            manos + conclusion
+            manos +
+            conclusion
         );
     }
 
@@ -1354,9 +1249,7 @@ function mostrarBarrasPuntos() {
 }
 
 function actualizarBotonNuevaPartida() {
-    const texto = document.querySelector(
-        "#btn-nueva-partida .texto-boton"
-    );
+    const texto = document.querySelector("#btn-nueva-partida .texto-boton");
 
     if (!texto) {
         return;
@@ -1369,14 +1262,12 @@ function actualizarBotonNuevaPartida() {
     }
 }
 
-
 /*
    DIFICULTAD Y SONIDO (controles del panel)
 */
 
 function prepararOpciones() {
-    const selectorDificultad =
-        document.querySelector("#select-dificultad");
+    const selectorDificultad = document.querySelector("#select-dificultad");
 
     if (selectorDificultad) {
         selectorDificultad.value = dificultad;
@@ -1390,9 +1281,7 @@ function prepararOpciones() {
                 dificil: "difícil"
             };
 
-            mostrarMensaje(
-                `Dificultad de la máquina: ${nombres[dificultad]}.`
-            );
+            mostrarMensaje(`Dificultad de la máquina: ${nombres[dificultad]}.`);
         });
     }
 
@@ -1400,14 +1289,13 @@ function prepararOpciones() {
 
     if (botonSonido) {
         const pintarBotonSonido = function () {
-            botonSonido.setAttribute(
-                "aria-pressed",
-                String(sonidoActivado)
-            );
-            botonSonido.querySelector(".boton-icono").textContent =
-                sonidoActivado ? "🔊" : "🔇";
-            botonSonido.querySelector(".texto-boton").textContent =
-                sonidoActivado ? "Sonido" : "Sin sonido";
+            botonSonido.setAttribute("aria-pressed", String(sonidoActivado));
+            botonSonido.querySelector(".boton-icono").textContent = sonidoActivado
+                ? "🔊"
+                : "🔇";
+            botonSonido.querySelector(".texto-boton").textContent = sonidoActivado
+                ? "Sonido"
+                : "Sin sonido";
         };
 
         pintarBotonSonido();

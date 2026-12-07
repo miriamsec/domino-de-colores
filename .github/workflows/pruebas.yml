@@ -1,6 +1,7 @@
-# Ejecuta las pruebas automáticas (npm test) cada vez que se sube
-# algo a GitHub o se abre un pull request. En el repo aparece un
-# ✅ si todo va bien o un ❌ si alguna regla del juego se ha roto.
+# Cada vez que se sube algo a GitHub o se abre un pull request:
+# revisa el código con ESLint, el formato con Prettier y ejecuta
+# las pruebas (npm test). En el repo aparece un ✅ si todo va bien
+# o un ❌ si algo falla.
 name: Pruebas
 
 on:
@@ -9,7 +10,7 @@ on:
 
 jobs:
   pruebas:
-    name: Reglas del juego (npm test)
+    name: Código, formato y reglas del juego
     runs-on: ubuntu-latest
 
     steps:
@@ -20,6 +21,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Instalar ESLint y Prettier
+        run: npm ci
+
+      - name: Revisar el código (ESLint)
+        run: npm run lint
+
+      - name: Revisar el formato (Prettier)
+        run: npm run formato:revisar
 
       - name: Ejecutar las pruebas
         run: npm test

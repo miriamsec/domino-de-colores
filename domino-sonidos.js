@@ -9,8 +9,7 @@ const CLAVE_SONIDO = "domuno-sonido";
 let sonidoActivado = true;
 
 try {
-    sonidoActivado =
-        localStorage.getItem(CLAVE_SONIDO) !== "off";
+    sonidoActivado = localStorage.getItem(CLAVE_SONIDO) !== "off";
 } catch (error) {
     // Si no se puede leer localStorage, el sonido queda activado.
 }
@@ -24,8 +23,7 @@ function obtenerContextoAudio() {
         return null;
     }
 
-    const ClaseAudio =
-        window.AudioContext || window.webkitAudioContext;
+    const ClaseAudio = window.AudioContext || window.webkitAudioContext;
 
     if (!ClaseAudio) {
         return null;
@@ -61,14 +59,8 @@ function tocarNota(frecuencia, inicio, duracion, tipo, volumen) {
 
     // Sube rápido y se apaga poco a poco para que no "chasquee".
     ganancia.gain.setValueAtTime(0.0001, momento);
-    ganancia.gain.exponentialRampToValueAtTime(
-        volumen || 0.2,
-        momento + 0.01
-    );
-    ganancia.gain.exponentialRampToValueAtTime(
-        0.0001,
-        momento + duracion
-    );
+    ganancia.gain.exponentialRampToValueAtTime(volumen || 0.2, momento + 0.01);
+    ganancia.gain.exponentialRampToValueAtTime(0.0001, momento + duracion);
 
     oscilador.connect(ganancia);
     ganancia.connect(audio.destination);
@@ -121,10 +113,7 @@ function cambiarSonido(activado) {
     sonidoActivado = activado;
 
     try {
-        localStorage.setItem(
-            CLAVE_SONIDO,
-            activado ? "on" : "off"
-        );
+        localStorage.setItem(CLAVE_SONIDO, activado ? "on" : "off");
     } catch (error) {
         // No pasa nada si no se puede guardar.
     }

@@ -10,10 +10,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const codigo = fs.readFileSync(
-    path.join(__dirname, "..", "domino-logica.js"),
-    "utf8"
-);
+const codigo = fs.readFileSync(path.join(__dirname, "..", "domino-logica.js"), "utf8");
 
 // Crea una partida nueva e independiente. Si se le pasa un
 // almacén ya usado, es como recargar la página con ese localStorage.
@@ -90,26 +87,29 @@ function prepararMesa(juego, { tablero, jugador, maquina, pozo, turno }) {
 
 console.log("\nReparto");
 
-prueba("hay 28 fichas distintas: 7 + 7 + 14 + 1 en la mesa (una sale de una mano)", () => {
-    const juego = crearJuego();
+prueba(
+    "hay 28 fichas distintas: 7 + 7 + 14 + 1 en la mesa (una sale de una mano)",
+    () => {
+        const juego = crearJuego();
 
-    for (let i = 0; i < 200; i++) {
-        juego("iniciarRonda()");
+        for (let i = 0; i < 200; i++) {
+            juego("iniciarRonda()");
 
-        const claves = juego(`
+            const claves = juego(`
             [...fichasJugador, ...fichasMaquina, ...fichasPozo, ...tablero]
                 .map(f => Math.min(f.numeroA, f.numeroB) + "-" + Math.max(f.numeroA, f.numeroB))
         `);
 
-        comprobar(claves.length === 28, "hay " + claves.length + " fichas");
-        comprobar(new Set(claves).size === 28, "hay fichas repetidas");
-        comprobar(juego("fichasPozo.length") === 14, "el pozo no tiene 14");
-        comprobar(
-            juego("fichasJugador.length + fichasMaquina.length") === 13,
-            "las manos no suman 13"
-        );
+            comprobar(claves.length === 28, "hay " + claves.length + " fichas");
+            comprobar(new Set(claves).size === 28, "hay fichas repetidas");
+            comprobar(juego("fichasPozo.length") === 14, "el pozo no tiene 14");
+            comprobar(
+                juego("fichasJugador.length + fichasMaquina.length") === 13,
+                "las manos no suman 13"
+            );
+        }
     }
-});
+);
 
 prueba("los dobles son monocolor con reparto 2-2-2-1 y el resto bicolor", () => {
     const juego = crearJuego();
@@ -117,10 +117,15 @@ prueba("los dobles son monocolor con reparto 2-2-2-1 y el resto bicolor", () => 
     for (let i = 0; i < 200; i++) {
         juego("iniciarRonda()");
 
-        const todas = juego("[...fichasJugador, ...fichasMaquina, ...fichasPozo, ...tablero]");
+        const todas = juego(
+            "[...fichasJugador, ...fichasMaquina, ...fichasPozo, ...tablero]"
+        );
         const dobles = todas.filter(f => f.numeroA === f.numeroB);
 
-        comprobar(dobles.every(f => f.colorA === f.colorB), "un doble tiene dos colores");
+        comprobar(
+            dobles.every(f => f.colorA === f.colorB),
+            "un doble tiene dos colores"
+        );
         comprobar(
             todas.filter(f => f.numeroA !== f.numeroB).every(f => f.colorA !== f.colorB),
             "una ficha normal tiene un solo color"
@@ -145,8 +150,12 @@ prueba("empieza quien tiene el doble más alto (y le toca al otro)", () => {
         juego("iniciarRonda()");
 
         const inicial = juego("tablero[0]");
-        const dobleJugador = juego("Math.max(-1, ...fichasJugador.filter(esDoble).map(f => f.numeroA))");
-        const dobleMaquina = juego("Math.max(-1, ...fichasMaquina.filter(esDoble).map(f => f.numeroA))");
+        const dobleJugador = juego(
+            "Math.max(-1, ...fichasJugador.filter(esDoble).map(f => f.numeroA))"
+        );
+        const dobleMaquina = juego(
+            "Math.max(-1, ...fichasMaquina.filter(esDoble).map(f => f.numeroA))"
+        );
 
         if (inicial.numeroA === inicial.numeroB) {
             comprobar(
@@ -165,7 +174,10 @@ prueba("solo número: jugada normal y pasa el turno", () => {
     const juego = crearJuego();
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
-        jugador: [[5, "green", 1, "yellow"], [6, "red", 6, "red"]],
+        jugador: [
+            [5, "green", 1, "yellow"],
+            [6, "red", 6, "red"]
+        ],
         maquina: [[2, "red", 4, "blue"]],
         pozo: [[0, "red", 1, "blue"]]
     });
@@ -180,7 +192,10 @@ prueba("número + color: el rival pierde el turno", () => {
     const juego = crearJuego();
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
-        jugador: [[1, "yellow", 5, "blue"], [6, "red", 6, "red"]],
+        jugador: [
+            [1, "yellow", 5, "blue"],
+            [6, "red", 6, "red"]
+        ],
         maquina: [[2, "red", 4, "blue"]],
         pozo: [[0, "red", 1, "blue"]]
     });
@@ -195,9 +210,16 @@ prueba("doble + color: el rival pierde el turno y roba 2", () => {
     const juego = crearJuego();
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
-        jugador: [[5, "blue", 5, "blue"], [6, "red", 6, "red"]],
+        jugador: [
+            [5, "blue", 5, "blue"],
+            [6, "red", 6, "red"]
+        ],
         maquina: [[2, "red", 4, "blue"]],
-        pozo: [[0, "red", 1, "blue"], [1, "red", 2, "blue"], [0, "green", 2, "blue"]]
+        pozo: [
+            [0, "red", 1, "blue"],
+            [1, "red", 2, "blue"],
+            [0, "green", 2, "blue"]
+        ]
     });
 
     juego(`jugarFichaJugador(fichasJugador[0], "derecha")`);
@@ -213,7 +235,10 @@ prueba("doble + color con pozo vacío: bloquea pero roba 0", () => {
     const juego = crearJuego();
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
-        jugador: [[5, "blue", 5, "blue"], [3, "red", 1, "red"]],
+        jugador: [
+            [5, "blue", 5, "blue"],
+            [3, "red", 1, "red"]
+        ],
         maquina: [[3, "red", 4, "blue"]],
         pozo: []
     });
@@ -228,13 +253,22 @@ prueba("una ficha que no encaja no se puede jugar", () => {
     const juego = crearJuego();
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
-        jugador: [[1, "yellow", 2, "blue"], [3, "red", 4, "blue"]],
+        jugador: [
+            [1, "yellow", 2, "blue"],
+            [3, "red", 4, "blue"]
+        ],
         maquina: [[2, "red", 4, "blue"]],
         pozo: []
     });
 
-    comprobar(!juego(`jugarFichaJugador(fichasJugador[0], "izquierda")`), "dejó jugar 1|2");
-    comprobar(!juego(`jugarFichaJugador(fichasJugador[1], "derecha")`), "dejó jugar 3|4 a la derecha");
+    comprobar(
+        !juego(`jugarFichaJugador(fichasJugador[0], "izquierda")`),
+        "dejó jugar 1|2"
+    );
+    comprobar(
+        !juego(`jugarFichaJugador(fichasJugador[1], "derecha")`),
+        "dejó jugar 3|4 a la derecha"
+    );
     comprobar(juego("fichasJugador.length") === 2, "la mano cambió");
 });
 
@@ -261,7 +295,10 @@ prueba("solo se roba una ficha por turno y después se puede pasar", () => {
         tablero: [3, "red", 5, "blue"],
         jugador: [[1, "yellow", 2, "blue"]],
         maquina: [[2, "red", 4, "blue"]],
-        pozo: [[0, "red", 1, "blue"], [0, "green", 2, "blue"]]
+        pozo: [
+            [0, "red", 1, "blue"],
+            [0, "green", 2, "blue"]
+        ]
     });
 
     comprobar(!juego("pasarTurnoJugador()"), "dejó pasar sin robar");
@@ -275,19 +312,34 @@ prueba("tras robar una ficha que encaja, se puede jugar o guardársela y pasar",
     const mesa = {
         tablero: [3, "red", 5, "blue"],
         jugador: [[1, "yellow", 2, "blue"]],
-        maquina: [[2, "red", 4, "blue"], [6, "red", 6, "red"]],
-        pozo: [[0, "red", 1, "blue"], [5, "green", 0, "yellow"]]
+        maquina: [
+            [2, "red", 4, "blue"],
+            [6, "red", 6, "red"]
+        ],
+        pozo: [
+            [0, "red", 1, "blue"],
+            [5, "green", 0, "yellow"]
+        ]
     };
 
     // Opción 1: guardársela.
     const guardar = crearJuego();
     prepararMesa(guardar, mesa);
     comprobar(guardar("robarFichaJugador()"), "no dejó robar");
-    comprobar(guardar("obtenerFichasJugables(fichasJugador).length") === 1, "la robada no encaja");
-    comprobar(guardar("fichaRobadaDe('jugador').numeroA") === 5, "no identifica la ficha robada");
+    comprobar(
+        guardar("obtenerFichasJugables(fichasJugador).length") === 1,
+        "la robada no encaja"
+    );
+    comprobar(
+        guardar("fichaRobadaDe('jugador').numeroA") === 5,
+        "no identifica la ficha robada"
+    );
     comprobar(guardar("pasarTurnoJugador()"), "no dejó guardársela y pasar");
     comprobar(guardar("turno") === "maquina", "no pasó el turno");
-    comprobar(guardar("fichasJugador.length") === 2, "la ficha guardada no sigue en la mano");
+    comprobar(
+        guardar("fichasJugador.length") === 2,
+        "la ficha guardada no sigue en la mano"
+    );
     comprobar(guardar("fichaRobadaDe('jugador')") === null, "sigue marcada como robada");
 
     // Opción 2: jugarla.
@@ -300,31 +352,50 @@ prueba("tras robar una ficha que encaja, se puede jugar o guardársela y pasar",
     );
 });
 
-prueba("la máquina difícil a veces se guarda la ficha robada; en normal siempre la juega", () => {
-    // La máquina no tiene jugada y roba el doble 1|1 amarillo:
-    // encaja a la derecha (1 azul) sin coincidir color.
-    const mesa = {
-        tablero: [3, "red", 1, "blue"],
-        jugador: [[2, "red", 4, "blue"], [2, "green", 2, "green"], [4, "red", 6, "blue"], [0, "red", 6, "green"]],
-        maquina: [[2, "yellow", 4, "green"], [6, "yellow", 6, "yellow"], [0, "blue", 2, "red"], [4, "yellow", 0, "green"]],
-        pozo: [[0, "green", 0, "green"], [1, "yellow", 1, "yellow"]],
-        turno: "maquina"
-    };
+prueba(
+    "la máquina difícil a veces se guarda la ficha robada; en normal siempre la juega",
+    () => {
+        // La máquina no tiene jugada y roba el doble 1|1 amarillo:
+        // encaja a la derecha (1 azul) sin coincidir color.
+        const mesa = {
+            tablero: [3, "red", 1, "blue"],
+            jugador: [
+                [2, "red", 4, "blue"],
+                [2, "green", 2, "green"],
+                [4, "red", 6, "blue"],
+                [0, "red", 6, "green"]
+            ],
+            maquina: [
+                [2, "yellow", 4, "green"],
+                [6, "yellow", 6, "yellow"],
+                [0, "blue", 2, "red"],
+                [4, "yellow", 0, "green"]
+            ],
+            pozo: [
+                [0, "green", 0, "green"],
+                [1, "yellow", 1, "yellow"]
+            ],
+            turno: "maquina"
+        };
 
-    for (const [nivel, seLaGuarda] of [["dificil", true], ["normal", false]]) {
-        const juego = crearJuego();
-        juego(`cambiarDificultad("${nivel}")`);
-        prepararMesa(juego, mesa);
-        juego("jugarTurnoMaquina()");
+        for (const [nivel, seLaGuarda] of [
+            ["dificil", true],
+            ["normal", false]
+        ]) {
+            const juego = crearJuego();
+            juego(`cambiarDificultad("${nivel}")`);
+            prepararMesa(juego, mesa);
+            juego("jugarTurnoMaquina()");
 
-        comprobar(juego("maquinaHaRobado"), nivel + ": no robó");
-        comprobar(juego("turno") === "jugador", nivel + ": no pasó el turno");
-        comprobar(
-            (juego("fichasMaquina.length") === 5) === seLaGuarda,
-            nivel + (seLaGuarda ? ": no se la guardó" : ": se la guardó")
-        );
+            comprobar(juego("maquinaHaRobado"), nivel + ": no robó");
+            comprobar(juego("turno") === "jugador", nivel + ": no pasó el turno");
+            comprobar(
+                (juego("fichasMaquina.length") === 5) === seLaGuarda,
+                nivel + (seLaGuarda ? ": no se la guardó" : ": se la guardó")
+            );
+        }
     }
-});
+);
 
 /* ---------------------------------------------------------------- */
 
@@ -335,7 +406,10 @@ prueba("quedarse sin fichas gana y suma lo que le queda al rival", () => {
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
         jugador: [[5, "green", 1, "yellow"]],
-        maquina: [[5, "red", 3, "blue"], [2, "red", 1, "blue"]],
+        maquina: [
+            [5, "red", 3, "blue"],
+            [2, "red", 1, "blue"]
+        ],
         pozo: [[0, "red", 1, "blue"]]
     });
 
@@ -350,14 +424,20 @@ prueba("ronda bloqueada: gana quien tiene menos y se lleva los puntos del rival"
     const juego = crearJuego();
     prepararMesa(juego, {
         tablero: [3, "red", 5, "blue"],
-        jugador: [[1, "yellow", 2, "blue"], [4, "red", 0, "green"]],
+        jugador: [
+            [1, "yellow", 2, "blue"],
+            [4, "red", 0, "green"]
+        ],
         maquina: [[6, "red", 6, "red"]],
         pozo: []
     });
 
     comprobar(juego("pasarTurnoJugador()"), "no dejó pasar");
     comprobar(juego("partidaTerminada"), "no detectó el bloqueo");
-    comprobar(juego("resultadoPartida") === "jugador", "no ganó quien tiene menos (7 vs 12)");
+    comprobar(
+        juego("resultadoPartida") === "jugador",
+        "no ganó quien tiene menos (7 vs 12)"
+    );
     comprobar(juego("puntosGanadosEnRonda()") === 12, "no se llevó los 12 del rival");
 });
 
@@ -442,15 +522,25 @@ prueba("si ya había robado, al recargar no puede volver a robar", () => {
 
             const jugables = juego("obtenerFichasJugables(fichasJugador).length");
 
-            if (jugables === 0 && juego("fichasPozo.length") > 0 && !juego("jugadorHaRobado")) {
+            if (
+                jugables === 0 &&
+                juego("fichasPozo.length") > 0 &&
+                !juego("jugadorHaRobado")
+            ) {
                 juego("robarFichaJugador()");
 
                 if (juego("obtenerFichasJugables(fichasJugador).length") === 0) {
                     const recargado = crearJuego(almacen);
 
                     comprobar(recargado("rondaRestaurada"), "no recuperó la ronda");
-                    comprobar(recargado("jugadorHaRobado") === true, "olvidó que ya había robado");
-                    comprobar(!recargado("robarFichaJugador()"), "dejó robar otra vez tras recargar");
+                    comprobar(
+                        recargado("jugadorHaRobado") === true,
+                        "olvidó que ya había robado"
+                    );
+                    comprobar(
+                        !recargado("robarFichaJugador()"),
+                        "dejó robar otra vez tras recargar"
+                    );
                     comprobadas++;
                     break;
                 }
@@ -493,7 +583,10 @@ prueba("una ronda terminada no se recupera: se reparte otra", () => {
 
     const recargado = crearJuego(almacen);
     comprobar(recargado("rondaRestaurada") === false, "recuperó una ronda terminada");
-    comprobar(recargado("tablero.length") === 1 && !recargado("partidaTerminada"), "no repartió de nuevo");
+    comprobar(
+        recargado("tablero.length") === 1 && !recargado("partidaTerminada"),
+        "no repartió de nuevo"
+    );
 });
 
 prueba("datos guardados corruptos o con trampas se ignoran", () => {
@@ -501,17 +594,25 @@ prueba("datos guardados corruptos o con trampas se ignoran", () => {
         "esto no es JSON",
         JSON.stringify({ turno: "jugador" }),
         JSON.stringify({
-            jugador: [[6, "red", 6, "red"]], maquina: [], pozo: [],
-            tablero: [[6, "red", 6, "red"]], turno: "jugador"
+            jugador: [[6, "red", 6, "red"]],
+            maquina: [],
+            pozo: [],
+            tablero: [[6, "red", 6, "red"]],
+            turno: "jugador"
         })
     ];
 
     for (const dato of corruptos) {
         const juego = crearJuego({ "domuno-ronda-en-juego": dato });
 
-        comprobar(juego("rondaRestaurada") === false, "aceptó datos malos: " + dato.slice(0, 30));
         comprobar(
-            juego("fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length") === 28,
+            juego("rondaRestaurada") === false,
+            "aceptó datos malos: " + dato.slice(0, 30)
+        );
+        comprobar(
+            juego(
+                "fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length"
+            ) === 28,
             "no repartió una ronda válida"
         );
     }
@@ -519,20 +620,32 @@ prueba("datos guardados corruptos o con trampas se ignoran", () => {
 
 console.log("\nModo 2 jugadores");
 
-prueba("contra la máquina, una persona no puede mover las fichas del lado de la máquina", () => {
-    const juego = crearJuego();
+prueba(
+    "contra la máquina, una persona no puede mover las fichas del lado de la máquina",
+    () => {
+        const juego = crearJuego();
 
-    prepararMesa(juego, {
-        tablero: [3, "red", 4, "blue"],
-        jugador: [[1, "green", 2, "yellow"]],
-        maquina: [[4, "green", 5, "yellow"], [6, "red", 6, "red"]],
-        pozo: [[0, "red", 0, "red"]],
-        turno: "maquina"
-    });
+        prepararMesa(juego, {
+            tablero: [3, "red", 4, "blue"],
+            jugador: [[1, "green", 2, "yellow"]],
+            maquina: [
+                [4, "green", 5, "yellow"],
+                [6, "red", 6, "red"]
+            ],
+            pozo: [[0, "red", 0, "red"]],
+            turno: "maquina"
+        });
 
-    comprobar(juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === false, "ha podido jugar por la máquina");
-    comprobar(juego(`robarFichaDe("maquina")`) === false, "ha podido robar por la máquina");
-});
+        comprobar(
+            juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === false,
+            "ha podido jugar por la máquina"
+        );
+        comprobar(
+            juego(`robarFichaDe("maquina")`) === false,
+            "ha podido robar por la máquina"
+        );
+    }
+);
 
 prueba("con 2 jugadores, el Jugador 2 juega, roba y pasa como el Jugador 1", () => {
     const juego = crearJuego();
@@ -541,13 +654,22 @@ prueba("con 2 jugadores, el Jugador 2 juega, roba y pasa como el Jugador 1", () 
     prepararMesa(juego, {
         tablero: [3, "red", 4, "blue"],
         jugador: [[1, "green", 2, "yellow"]],
-        maquina: [[4, "green", 5, "yellow"], [5, "red", 6, "green"]],
+        maquina: [
+            [4, "green", 5, "yellow"],
+            [5, "red", 6, "green"]
+        ],
         pozo: [[0, "red", 0, "red"]],
         turno: "maquina"
     });
 
-    comprobar(juego(`jugarFicha("jugador", fichasJugador[0], "derecha")`) === false, "el Jugador 1 ha jugado fuera de su turno");
-    comprobar(juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === true, "el Jugador 2 no puede jugar");
+    comprobar(
+        juego(`jugarFicha("jugador", fichasJugador[0], "derecha")`) === false,
+        "el Jugador 1 ha jugado fuera de su turno"
+    );
+    comprobar(
+        juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === true,
+        "el Jugador 2 no puede jugar"
+    );
     comprobar(juego("turno") === "jugador", "el turno no pasa al Jugador 1");
     comprobar(juego("extremoDerecho") === 5, "la ficha no se ha colocado bien");
 
@@ -557,7 +679,10 @@ prueba("con 2 jugadores, el Jugador 2 juega, roba y pasa como el Jugador 1", () 
     comprobar(juego("turno") === "maquina", "el turno no vuelve al Jugador 2");
 
     // El Jugador 2 tiene una ficha que encaja: no puede pasar.
-    comprobar(juego(`pasarTurnoDe("maquina")`) === false, "el Jugador 2 ha pasado teniendo jugada");
+    comprobar(
+        juego(`pasarTurnoDe("maquina")`) === false,
+        "el Jugador 2 ha pasado teniendo jugada"
+    );
 });
 
 prueba("con 2 jugadores, el efecto de color también hace repetir al Jugador 2", () => {
@@ -566,13 +691,22 @@ prueba("con 2 jugadores, el efecto de color también hace repetir al Jugador 2",
 
     prepararMesa(juego, {
         tablero: [3, "red", 4, "blue"],
-        jugador: [[1, "green", 2, "yellow"], [0, "red", 1, "red"]],
-        maquina: [[4, "blue", 5, "yellow"], [5, "green", 6, "red"]],
+        jugador: [
+            [1, "green", 2, "yellow"],
+            [0, "red", 1, "red"]
+        ],
+        maquina: [
+            [4, "blue", 5, "yellow"],
+            [5, "green", 6, "red"]
+        ],
         pozo: [],
         turno: "maquina"
     });
 
-    comprobar(juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === true, "no se pudo jugar");
+    comprobar(
+        juego(`jugarFicha("maquina", fichasMaquina[0], "derecha")`) === true,
+        "no se pudo jugar"
+    );
     comprobar(juego("ultimoEfecto && ultimoEfecto.tipo") === "bloqueo", "no hay bloqueo");
     comprobar(juego("turno") === "maquina", "el Jugador 2 no repite");
 });
@@ -586,7 +720,10 @@ prueba("una ronda guardada de un modo no se recupera en el otro", () => {
     // Misma memoria, pero contra la máquina: se reparte de nuevo.
     almacen["domuno-modo"] = "maquina";
     const otro = crearJuego(almacen);
-    comprobar(otro("rondaRestaurada") === false, "se ha recuperado una ronda de 2 jugadores contra la máquina");
+    comprobar(
+        otro("rondaRestaurada") === false,
+        "se ha recuperado una ronda de 2 jugadores contra la máquina"
+    );
 
     // Y en modo 2 jugadores sí se recupera.
     const juegoDos = crearJuego(almacen);
@@ -595,7 +732,10 @@ prueba("una ronda guardada de un modo no se recupera en el otro", () => {
     const enMesa = juegoDos("tablero.length");
     const recuperado = crearJuego(almacen);
     comprobar(recuperado("modoJuego") === "dos", "no recuerda el modo");
-    comprobar(recuperado("rondaRestaurada") === true, "no se recupera la ronda de 2 jugadores");
+    comprobar(
+        recuperado("rondaRestaurada") === true,
+        "no se recupera la ronda de 2 jugadores"
+    );
     comprobar(recuperado("tablero.length") === enMesa, "la ronda recuperada es distinta");
 });
 
@@ -623,7 +763,9 @@ prueba("300 rondas completas a 2 jugadores sin errores", () => {
 
         comprobar(juego("partidaTerminada"), "una ronda no ha terminado");
         comprobar(
-            juego("fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length") === 28,
+            juego(
+                "fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length"
+            ) === 28,
             "se han perdido o duplicado fichas"
         );
     }
@@ -665,11 +807,15 @@ prueba("3000 rondas por dificultad sin errores ni rondas infinitas", () => {
                 }
 
                 comprobar(
-                    juego("fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length") === 28,
+                    juego(
+                        "fichasJugador.length + fichasMaquina.length + fichasPozo.length + tablero.length"
+                    ) === 28,
                     "se han perdido o duplicado fichas"
                 );
                 comprobar(
-                    juego("tablero.every((f, i) => i === 0 || tablero[i - 1].numeroB === f.numeroA)"),
+                    juego(
+                        "tablero.every((f, i) => i === 0 || tablero[i - 1].numeroB === f.numeroA)"
+                    ),
                     "la cadena del tablero no encaja"
                 );
             }

@@ -51,10 +51,10 @@ Para poder colocarla, uno de sus números tiene que coincidir con el número del
 
 La base del juego sigue siendo la del dominó tradicional: para jugar una ficha tiene que coincidir el número. El color no decide si una ficha se puede colocar o no; solo activa efectos especiales después de una jugada válida.
 
-| Jugada | Efecto |
-| --- | --- |
-| Mismo número | Jugada normal: el turno pasa al rival. |
-| Mismo número y mismo color | El rival pierde su turno y el jugador vuelve a jugar. |
+| Jugada                               | Efecto                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------- |
+| Mismo número                         | Jugada normal: el turno pasa al rival.                                              |
+| Mismo número y mismo color           | El rival pierde su turno y el jugador vuelve a jugar.                               |
 | Doble con mismo número y mismo color | El rival pierde su turno, roba hasta 2 fichas del pozo y el jugador vuelve a jugar. |
 
 - Las fichas normales tienen dos colores diferentes.
@@ -109,9 +109,9 @@ Una **partida** se juega a varias **rondas**. Gana la partida el primero que lle
 
 1. **Cada ficha vale la suma de sus dos mitades.** `6|4` vale 10 puntos y `0|0` vale 0.
 2. **Quien gana la ronda se lleva los puntos de las fichas que le quedan al rival.** Las fichas propias no cuentan.
-   > Ganas y a la máquina le quedan `5|3` y `2|1` → sumas 8 + 3 = **11 puntos**.
+    > Ganas y a la máquina le quedan `5|3` y `2|1` → sumas 8 + 3 = **11 puntos**.
 3. **En una ronda bloqueada** se cuentan las dos manos: gana quien tiene menos y se lleva los puntos del rival.
-   > Tú tienes 7 puntos en la mano y la máquina 12 → ganas tú y sumas **12**.
+    > Tú tienes 7 puntos en la mano y la máquina 12 → ganas tú y sumas **12**.
 4. **En un empate nadie suma.**
 
 Por eso conviene quitarse pronto las fichas altas: si pierdes la ronda, son las que más puntos le dan al rival.
@@ -154,15 +154,15 @@ La punta del dedo está siempre exactamente donde está el ratón, así que la a
 
 ## Pantallas
 
-- **Inicio**: logo de DomUno y tres opciones: *Jugar*, *Reglas del juego* y *Salir*.
+- **Inicio**: logo de DomUno y tres opciones: _Jugar_, _Reglas del juego_ y _Salir_.
 - **Reglas del juego**: panel con las reglas principales (cómo colocar, colores, dobles, robar, pasar y final de la partida).
-- **Salida**: pantalla de despedida con el botón *Volver al inicio*.
+- **Salida**: pantalla de despedida con el botón _Volver al inicio_.
 
 ## Accesibilidad
 
 - Se puede jugar entero con teclado.
 - Los mensajes de la partida y el resultado se anuncian en los lectores de pantalla (`aria-live`).
-- Al terminar una ronda, el foco pasa al botón *Siguiente ronda*.
+- Al terminar una ronda, el foco pasa al botón _Siguiente ronda_.
 - En el móvil se puede hacer zoom.
 
 ## Cómo ejecutarlo
@@ -179,8 +179,8 @@ También se puede ejecutar con una extensión como Live Server desde Visual Stud
 
 Cuando el juego está publicado en una web (por ejemplo en Vercel), se puede **instalar** como una app y **funciona sin internet**:
 
-- **Android (Chrome):** menú ⋮ → *Instalar aplicación* o *Añadir a pantalla de inicio*.
-- **iPhone (Safari):** botón Compartir → *Añadir a pantalla de inicio*.
+- **Android (Chrome):** menú ⋮ → _Instalar aplicación_ o _Añadir a pantalla de inicio_.
+- **iPhone (Safari):** botón Compartir → _Añadir a pantalla de inicio_.
 - **Ordenador (Chrome o Edge):** icono de instalar en la barra de direcciones.
 
 Al abrir `index.html` con doble clic el juego funciona igual, pero no se puede instalar: los navegadores solo lo permiten desde una web (`https`) o desde `localhost` (Live Server).
@@ -199,32 +199,61 @@ npm test
 
 Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda, los puntos, que la ronda se recupera bien al recargar y el modo 2 jugadores (que cada uno solo pueda mover en su turno, que nadie mueva las fichas de la máquina y que una ronda guardada de un modo no se cargue en el otro). Además simulan 9000 rondas completas contra la máquina (3000 por dificultad) y 300 a 2 jugadores para asegurarse de que ninguna se queda atascada ni se pierden fichas.
 
-Además, **GitHub ejecuta estas pruebas solo** cada vez que se sube algo (archivo `.github/workflows/pruebas.yml`). El resultado aparece como ✅ o ❌ junto a cada commit y en la etiqueta del principio de este README.
+Además, **GitHub revisa el código y ejecuta estas pruebas solo** cada vez que se sube algo (archivo `.github/workflows/pruebas.yml`). El resultado aparece como ✅ o ❌ junto a cada commit y en la etiqueta del principio de este README.
+
+## Revisar el código: ESLint y Prettier
+
+Para desarrollar se usan dos herramientas. **No forman parte del juego**: el juego sigue sin cargar ninguna librería, y estas solo se instalan en el ordenador de quien programa.
+
+- **ESLint** busca errores: nombres mal escritos, variables que no se usan, `==` en vez de `===`… Como los archivos del juego comparten funciones y variables, `eslint.config.js` lee lo que declara cada archivo y se lo pasa a los demás. Así avisa si se usa un nombre que no existe en ningún archivo.
+- **Prettier** deja todo el código con el mismo formato (sangría de 4 espacios, comillas dobles, líneas de hasta 90 caracteres…). Su configuración está en `.prettierrc.json`.
+
+La primera vez hay que instalarlas (hace falta [Node.js](https://nodejs.org/)):
+
+```bash
+npm install
+```
+
+Comandos:
+
+| Comando                   | Qué hace                                                       |
+| ------------------------- | -------------------------------------------------------------- |
+| `npm run lint`            | Busca errores con ESLint.                                      |
+| `npm run lint:arreglar`   | Arregla solo los errores que ESLint sabe corregir.             |
+| `npm run formato`         | Da formato a todos los archivos con Prettier.                  |
+| `npm run formato:revisar` | Comprueba el formato sin cambiar nada.                         |
+| `npm run revisar`         | Lo hace todo: ESLint, formato y pruebas. Úsalo antes de subir. |
+
+**En Visual Studio Code**, al abrir el proyecto aparece una sugerencia para instalar las extensiones **ESLint** y **Prettier** (están en `.vscode/extensions.json`). Con ellas, los errores se subrayan mientras escribes y el código se formatea solo al guardar (`.vscode/settings.json`).
 
 ## Estructura del proyecto
 
-| Archivo | Contenido |
-| --- | --- |
-| `index.html` | Estructura principal: pantalla de inicio, reglas, salida y zona de juego. |
-| `styles.css` | Estilos, animaciones, diseño responsive, fichas y tablero. |
-| `domino-logica.js` | Creación y reparto de fichas (`iniciarRonda()`), reglas, turnos, la máquina y el final de la ronda. No toca el HTML. |
-| `domino-interfaz.js` | Pinta las fichas, actualiza la pantalla, muestra mensajes, gestiona el marcador y las rondas a 100 puntos. |
-| `domino-controles.js` | Botones y acciones del jugador. Contiene `jugarFichaEnLado()`, que usan todas las formas de colocar una ficha, y `empezarNuevaPartida()`. |
-| `domino-arrastre.js` | Arrastrar y soltar con ratón (HTML Drag and Drop API), con el dedo (Pointer Events), con toques y con teclado. |
-| `domino-sonidos.js` | Sonidos del juego generados con la Web Audio API. |
-| `domino-cursor.js` | Cursor dinámico con forma de mano para el ratón. |
-| `tests/logica.test.js` | Pruebas automáticas de las reglas (`npm test`). |
-| `package.json` | Solo define el comando `npm test`; el juego no tiene dependencias. |
-| `fondo-madera.webp` | Textura del marco del tablero. |
-| `fondonegro.webp` | Fondo de la zona central del tablero. |
-| `inicio nuevo/logo-domuno.webp` | Logo principal del juego. |
-| `inicio nuevo/inicioIn.webp` | Fondo de la pantalla de inicio. |
-| `inicio nuevo/qr-domino.png` | Código QR de la pantalla de inicio. |
-| `manifest.json` | Nombre, colores e iconos de la app instalable. |
-| `sw.js` | Service worker: guarda el juego para que funcione sin internet. |
-| `domino-instalable.js` | Registra el service worker cuando el juego está en una web. |
-| `iconos/` | Iconos de la app (192 y 512 px, versión recortable y favicon). |
-| `.github/workflows/pruebas.yml` | Ejecuta `npm test` en GitHub con cada subida. |
+| Archivo                         | Contenido                                                                                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                    | Estructura principal: pantalla de inicio, reglas, salida y zona de juego.                                                                 |
+| `styles.css`                    | Estilos, animaciones, diseño responsive, fichas y tablero.                                                                                |
+| `domino-logica.js`              | Creación y reparto de fichas (`iniciarRonda()`), reglas, turnos, la máquina y el final de la ronda. No toca el HTML.                      |
+| `domino-interfaz.js`            | Pinta las fichas, actualiza la pantalla, muestra mensajes, gestiona el marcador y las rondas a 100 puntos.                                |
+| `domino-controles.js`           | Botones y acciones del jugador. Contiene `jugarFichaEnLado()`, que usan todas las formas de colocar una ficha, y `empezarNuevaPartida()`. |
+| `domino-arrastre.js`            | Arrastrar y soltar con ratón (HTML Drag and Drop API), con el dedo (Pointer Events), con toques y con teclado.                            |
+| `domino-sonidos.js`             | Sonidos del juego generados con la Web Audio API.                                                                                         |
+| `domino-cursor.js`              | Cursor dinámico con forma de mano para el ratón.                                                                                          |
+| `tests/logica.test.js`          | Pruebas automáticas de las reglas (`npm test`).                                                                                           |
+| `package.json`                  | Comandos (`npm test`, `npm run lint`…) y las herramientas de desarrollo; el juego no tiene dependencias.                                  |
+| `package-lock.json`             | Versiones exactas de ESLint y Prettier, para que todo el mundo use las mismas.                                                            |
+| `eslint.config.js`              | Configuración de ESLint.                                                                                                                  |
+| `.prettierrc.json`              | Configuración de Prettier.                                                                                                                |
+| `.vscode/`                      | Extensiones recomendadas y formato al guardar en VS Code.                                                                                 |
+| `fondo-madera.webp`             | Textura del marco del tablero.                                                                                                            |
+| `fondonegro.webp`               | Fondo de la zona central del tablero.                                                                                                     |
+| `inicio nuevo/logo-domuno.webp` | Logo principal del juego.                                                                                                                 |
+| `inicio nuevo/inicioIn.webp`    | Fondo de la pantalla de inicio.                                                                                                           |
+| `inicio nuevo/qr-domino.png`    | Código QR de la pantalla de inicio.                                                                                                       |
+| `manifest.json`                 | Nombre, colores e iconos de la app instalable.                                                                                            |
+| `sw.js`                         | Service worker: guarda el juego para que funcione sin internet.                                                                           |
+| `domino-instalable.js`          | Registra el service worker cuando el juego está en una web.                                                                               |
+| `iconos/`                       | Iconos de la app (192 y 512 px, versión recortable y favicon).                                                                            |
+| `.github/workflows/pruebas.yml` | Ejecuta `npm test` en GitHub con cada subida.                                                                                             |
 
 ## Cómo se conectan los archivos
 
@@ -254,6 +283,7 @@ No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegado
 - Web Audio API
 - PWA: manifest y service worker (app instalable y sin conexión)
 - GitHub Actions (pruebas automáticas)
+- ESLint y Prettier (solo para desarrollar)
 
 ## Funcionalidades principales
 
@@ -278,3 +308,4 @@ No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegado
 19. Imágenes en WebP para una carga rápida.
 20. Instalable como app en el móvil y el ordenador, y jugable sin internet.
 21. Pruebas automáticas en GitHub con cada subida.
+22. Código revisado con ESLint y con formato uniforme gracias a Prettier.

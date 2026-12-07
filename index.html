@@ -1,823 +1,576 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
+    <head>
+        <meta charset="UTF-8" />
 
-<head>
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        />
 
-    <meta charset="UTF-8">
+        <title>DomUno</title>
+        <meta
+            name="description"
+            content="Dominó de colores con mecánicas de UNO, contra la máquina o a 2 jugadores."
+        />
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <!-- App instalable (PWA): ver manifest.json, sw.js y domino-instalable.js -->
+        <link rel="manifest" href="manifest.json" />
+        <meta name="theme-color" content="#2e1a0e" />
+        <link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png" />
+        <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="DomUno" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-    <title>DomUno</title>
-    <meta name="description" content="Dominó de colores con mecánicas de UNO, contra la máquina o a 2 jugadores.">
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
 
-    <!-- App instalable (PWA): ver manifest.json, sw.js y domino-instalable.js -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#2e1a0e">
-    <link rel="icon" type="image/png" sizes="32x32" href="iconos/favicon-32.png">
-    <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="DomUno">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap"
+            rel="stylesheet"
+        />
 
+        <link rel="stylesheet" href="styles.css" />
+    </head>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <body>
+        <input type="radio" name="vista" id="check-inicio" class="check-oculto" checked />
 
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <input type="radio" name="vista" id="check-juego" class="check-oculto" />
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap"
-        rel="stylesheet">
+        <input type="radio" name="vista" id="check-salida" class="check-oculto" />
 
+        <input type="checkbox" id="check-reglas" class="check-oculto" />
 
+        <div class="pantalla-inicio">
+            <div class="destello-inicio"></div>
 
-    <link rel="stylesheet" href="styles.css">
+            <div class="flash-inicio"></div>
 
-</head>
+            <header class="cabecera-inicio">
+                <img
+                    src="inicio nuevo/logo-domuno.webp"
+                    alt="DomUno"
+                    class="logo-inicio"
+                />
 
-
-<body>
-
-    <input type="radio" name="vista" id="check-inicio" class="check-oculto" checked>
-
-    <input type="radio" name="vista" id="check-juego" class="check-oculto">
-
-    <input type="radio" name="vista" id="check-salida" class="check-oculto">
-
-    <input type="checkbox" id="check-reglas" class="check-oculto">
-
-
-
-    <div class="pantalla-inicio">
-
-
-        <div class="destello-inicio"></div>
-
-        <div class="flash-inicio"></div>
-
-
-        <header class="cabecera-inicio">
-
-
-            <img src="inicio nuevo/logo-domuno.webp" alt="DomUno" class="logo-inicio">
-
-
-            <p class="subtitulo-inicio">
-
-                Dominó clásico con la explosión de color de UNO
-
-            </p>
-
-
-        </header>
-
-
-        <nav class="menu-botones">
-
-            <div class="selector-modo" role="group" aria-label="Modo de juego">
-                <button type="button" class="opcion-modo" data-modo="maquina" aria-pressed="true" title="Juegas contra la máquina">
-                    🤖 1 jugador
-                </button>
-                <button type="button" class="opcion-modo" data-modo="dos" aria-pressed="false" title="Dos personas en el mismo dispositivo, por turnos">
-                    👥 2 jugadores
-                </button>
-            </div>
-
-
-
-            <label for="check-juego" class="boton-menu boton-jugar">
-
-                Jugar
-
-            </label>
-
-
-            <label for="check-reglas" class="boton-menu boton-reglas">
-
-                Reglas del juego
-
-            </label>
-
-
-            <label for="check-salida" class="boton-menu boton-salir">
-
-                Salir
-
-            </label>
-
-
-        </nav>
-
-
-        <img src="inicio nuevo/qr-domino.png" alt="Código QR de DomUno" class="qr-inicio">
-
-    </div>
-
-
-
-
-    <div class="pantalla-salida">
-
-
-        <div class="destello-salida"></div>
-
-
-        <p class="mensaje-salida">
-
-            ¡Gracias por jugar a
-
-            <img src="inicio nuevo/logo-domuno.webp" alt="DomUno" class="logo-salida-inline">
-
-            !
-
-        </p>
-
-
-        <label for="check-inicio" class="boton-menu boton-jugar boton-volver-salida">
-
-            Volver al inicio
-
-        </label>
-
-
-    </div>
-
-
-
-    <div class="panel-reglas">
-
-
-        <div class="panel-reglas-contenido">
-
-
-            <h2>
-                Reglas del juego
-            </h2>
-
-
-            <ul>
-                <li>
-                    <strong>Cómo jugar una ficha:</strong>
-                    arrástrala hasta uno de los dos extremos
-                    del tablero. También puedes tocar la ficha
-                    y después el extremo, hacer doble clic si solo
-                    encaja en un lado, o usar el teclado
-                    (Tab para elegir, ← → para jugar).
-                </li>
-
-                <li>
-                    <strong>Modo 2 jugadores:</strong>
-                    elígelo en el menú de inicio. Se juega por turnos
-                    en el mismo dispositivo y, entre turno y turno,
-                    una pantalla tapa las fichas para que el otro
-                    no las vea.
-                </li>
-
-                <li>
-                    El juego utiliza las 28 fichas
-                    tradicionales del dominó doble-seis.
-
-                </li>
-
-
-                <li>
-
-                    Cada ficha tiene dos mitades,
-                    cada una con un número y un color.
-
-                </li>
-
-
-                <li>
-
-                    Para colocar una ficha,
-                    uno de sus números debe coincidir
-                    con el número de uno de los extremos
-                    del tablero.
-
-                </li>
-
-
-                <li>
-
-                    Si coincide únicamente el número,
-                    la jugada es normal y el turno
-                    pasa al rival.
-
-                </li>
-
-
-                <li>
-
-                    Si coinciden
-                    <strong>número y color</strong>,
-                    el rival pierde su turno
-                    y vuelves a jugar.
-
-                </li>
-
-
-                <li>
-
-                    Si además la ficha es un
-                    <strong>doble</strong>,
-                    el rival pierde el turno
-                    y roba hasta 2 fichas del pozo.
-
-                </li>
-
-
-                <li>
-
-                    Los dobles son monocolor.
-
-                </li>
-
-
-                <li>
-
-                    Si no tienes ninguna ficha jugable,
-                    debes robar una ficha del pozo (solo una por turno):
-                    pulsa <strong>Robar</strong> o el propio pozo.
-                    Si no encaja, el turno se pasa solo.
-                    Si encaja, eliges: <strong>jugarla</strong> o
-                    <strong>guardártela</strong> y pulsar Pasar
-                    (por ejemplo, para esperar a que coincida el color).
-
-                </li>
-
-
-                <li>
-
-                    Si el pozo está vacío y no puedes jugar,
-                    el turno se pasa solo.
-                    Teniendo jugada no se puede pasar.
-
-                </li>
-
-
-                <li>
-                    El borde del tablero hace de semáforo:
-                    <strong>verde</strong> cuando te toca,
-                    <strong>rojo</strong> mientras juega el rival.
-                </li>
-
-                <li>
-                    Gana la ronda quien se queda primero sin fichas.
-                </li>
-
-                <li>
-                    Si la ronda se <strong>bloquea</strong> (el pozo está vacío
-                    y nadie puede jugar), gana quien tenga menos puntos
-                    en la mano. Si los dos tienen los mismos, es empate.
-                </li>
-            </ul>
-
-            <section class="reglas-puntos" aria-labelledby="titulo-reglas-puntos">
-                <h3 id="titulo-reglas-puntos">Cómo se cuentan los puntos</h3>
-
-                <ol>
-                    <li>
-                        <strong>Cada ficha vale la suma de sus dos mitades.</strong>
-                        <span class="ejemplo-puntos">
-                            <span class="mini-ficha">6|4</span> = 10 puntos ·
-                            <span class="mini-ficha">0|0</span> = 0 puntos
-                        </span>
-                    </li>
-
-                    <li>
-                        <strong>Quien gana la ronda se lleva los puntos de las fichas
-                        que le quedan al rival.</strong> Tus propias fichas no
-                        cuentan.
-                        <span class="ejemplo-puntos">
-                            Si ganas y a la máquina le quedan
-                            <span class="mini-ficha">5|3</span> y
-                            <span class="mini-ficha">2|1</span>,
-                            sumas 8 + 3 = <strong>11 puntos</strong>.
-                        </span>
-                    </li>
-
-                    <li>
-                        <strong>En una ronda bloqueada</strong> se cuentan las dos
-                        manos: gana quien tiene menos y se lleva los puntos del rival.
-                        <span class="ejemplo-puntos">
-                            Tú tienes 7 puntos en la mano y la máquina 12:
-                            ganas tú y sumas <strong>12</strong>.
-                        </span>
-                    </li>
-
-                    <li>
-                        <strong>En un empate nadie suma.</strong>
-                    </li>
-
-                    <li>
-                        Los puntos se van acumulando ronda tras ronda.
-                        <strong>Gana la partida el primero en llegar a 100.</strong>
-                    </li>
-                </ol>
-
-                <p class="consejo-puntos">
-                    Consejo: quítate pronto las fichas altas. Si pierdes la ronda,
-                    son las que más puntos le dan al rival.
+                <p class="subtitulo-inicio">
+                    Dominó clásico con la explosión de color de UNO
                 </p>
-            </section>
-
-
-            <label for="check-reglas" class="boton-menu boton-cerrar-reglas">
-
-                Cerrar
-
-            </label>
-
-
-        </div>
-
-
-    </div>
-
-
-
-    <div class="marco-madera">
-
-
-
-        <header class="cabecera">
-
-
-            <h1>
-
-                <img src="inicio nuevo/logo-domuno.webp" alt="DomUno" class="logo-titulo">
-
-            </h1>
-
-
-        </header>
-
-
-        <main>
-
-
-
-            <div class="zona-juego">
-
-
-
-
-                <section class="maquina">
-
-
-                    <h2 id="titulo-rival">
-                        Máquina
-                    </h2>
-
-
-                    <div class="fichas-maquina">
-
-                        <!--
-                        JavaScript crea aquí
-                        las fichas de la máquina
-                        -->
-
-                    </div>
-
-
-                </section>
-
-
-
-
-                <div class="zona-central">
-
-
-
-                    <div class="zona-fichas">
-
-
-                        <section class="zona-pozo panel-cristal">
-
-
-                            <h2>
-                                Pozo
-                            </h2>
-
-
-                            <div class="fichas-pozo">
-
-                                <!--
-                                JavaScript crea aquí
-                                las fichas del pozo
-                                -->
-
-                            </div>
-
-
-                        </section>
-
-
-
-                        <section class="zona-jugador">
-
-
-                            <h2 id="titulo-mano">
-                                Zona del jugador
-                            </h2>
-
-
-                            <div class="fichas-jugador">
-
-                                <!--
-                                JavaScript crea aquí
-                                las fichas del jugador
-                                -->
-
-                            </div>
-
-
-                        </section>
-
-
-                    </div>
-
-
-
-                    <div class="tablero-controles">
-
-
-
-
-                        <section class="tablero-central">
-
-
-                            <div class="cadena-fichas">
-
-                                <!--
-                                JavaScript coloca aquí
-                                las fichas jugadas
-                                -->
-
-                            </div>
-
-
-                        </section>
-
-
-
-                        <section class="controles panel-cristal">
-
-
-                            <h2>
-                                Controles
-                            </h2>
-
-
-                            <div class="controles-botones">
-
-
-
-
-
-                                <button type="button" id="btn-robar">
-
-                                    <span class="boton-icono">
-                                        &#8635;
-                                    </span>
-
-                                    Robar
-
-                                </button>
-
-
-                                <button type="button" id="btn-pasar">
-
-                                    <span class="boton-icono">
-                                        &#10005;
-                                    </span>
-
-                                    Pasar
-
-                                </button>
-
-
-                                <button type="button" id="btn-nueva-partida" class="boton-principal">
-
-                                    <span class="boton-icono">
-                                        &#10003;
-                                    </span>
-                                    <span class="texto-boton">Nueva partida</span>
-                                </button>
-
-                                <label class="selector-dificultad">
-                                    <span class="boton-icono">
-                                        &#9881;
-                                    </span>
-                                    <select id="select-dificultad" aria-label="Dificultad de la máquina">
-                                        <option value="facil">Máquina fácil</option>
-                                        <option value="normal">Máquina normal</option>
-                                        <option value="dificil">Máquina difícil</option>
-                                    </select>
-                                </label>
-
-                                <button type="button" id="btn-sonido" aria-pressed="true">
-                                    <span class="boton-icono">🔊</span>
-                                    <span class="texto-boton">Sonido</span>
-                                </button>
-
-
-                                <label for="check-reglas" class="boton-reglas-juego">
-
-                                    <span class="boton-icono">
-                                        &#8505;
-                                    </span>
-
-                                    Reglas
-
-                                </label>
-
-
-                                <label for="check-salida" class="boton-salir-juego">
-
-                                    <span class="boton-icono">
-                                        &#9099;
-                                    </span>
-
-                                    Salir
-
-                                </label>
-
-
-                            </div>
-
-
-                        </section>
-
-
-                    </div>
-
-
-                    <div class="espacio-equilibrio">
-
-                    </div>
-
-
-                </div>
-
-
-            </div>
-
-
-
-
-            <div class="zona-lateral">
-
-
-                <section class="informacion-partida panel-cristal">
-
-
-                    <h2>
-                        Información de la partida
-                    </h2>
-
-
-                    <p>
-
-                        Turno:
-
-                        <span id="info-turno"></span>
-
-                    </p>
-
-
-                    <p>
-
-                        Pozo:
-
-                        <span id="info-pozo"></span>
-
-                    </p>
-
-
-                    <p>
-
-                        <em class="etiqueta" id="etiqueta-rival">Fichas de la máquina:</em>
-
-                        <span id="info-maquina"></span>
-
-                    </p>
-
-
-                    <p>
-
-                        <em class="etiqueta" id="etiqueta-jugador">Fichas del jugador:</em>
-
-                        <span id="info-jugador"></span>
-
-                    </p>
-
-
-                    <p id="fila-marcador">
-                        Victorias / Derrotas:
-                        <span id="info-marcador"></span>
-                    </p>
-
-                    <p>
-                        Ronda:
-                        <span id="info-ronda"></span>
-                    </p>
-
-                    <p id="fila-puntos" title="Tus puntos / puntos de la máquina. Gana la partida el primero en llegar a 100.">
-                        <em class="etiqueta" id="etiqueta-puntos">Puntos (tú / máq.):</em>
-                        <span id="info-puntos"></span>
-                    </p>
-
-                    <p id="fila-mano" title="Lo que vale tu mano ahora. Si pierdes la ronda, la máquina suma estos puntos.">
-                        <em class="etiqueta" id="etiqueta-mano">Puntos en tu mano:</em>
-                        <span id="info-mano"></span>
-                    </p>
-
-
-                </section>
-
-
-
-
-                <section class="leyenda-estados panel-cristal">
-
-
-                    <h2>
-                        Leyenda y efectos
-                    </h2>
-
-
-                    <ul class="lista-estados">
-
-
-                        <li>
-
-                            <span class="estado-punto estado-jugable"></span>
-
-                            Jugable
-
-                        </li>
-
-
-                        <li>
-
-                            <span class="estado-punto estado-seleccionada"></span>
-
-                            Seleccionada
-
-                        </li>
-
-
-                        <li>
-
-                            <span class="estado-punto estado-no-jugable"></span>
-
-                            No jugable
-
-                        </li>
-
-
-                        <li class="separador-reglas">
-
-                            Mismo número:
-                            jugada normal
-
-                        </li>
-
-
-                        <li>
-
-                            Número + color:
-                            bloquea al rival
-
-                        </li>
-
-
-                        <li>
-
-                            Doble + color:
-                            bloquea y roba 2
-
-                        </li>
-
-
-                    </ul>
-
-
-                </section>
-
-
-
-                <section class="zona-mensajes panel-cristal">
-
-
-                    <h2>
-                        Zona de mensajes
-                    </h2>
-
-
-                    <p id="mensaje-juego" role="status" aria-live="polite"></p>
-
-
-                </section>
-
-
-            </div>
-
-
-
-
-            <!-- Modo 2 jugadores: tapa la mano mientras se pasa el dispositivo -->
-            <section class="pantalla-pase" id="pantalla-pase" role="dialog" aria-modal="true"
-                aria-labelledby="pase-titulo" hidden>
-                <div class="pase-contenido">
-                    <p class="pase-icono" aria-hidden="true">🔄</p>
-                    <h2 id="pase-titulo">Turno del Jugador 2</h2>
-                    <p id="pase-resumen" class="pase-resumen"></p>
-                    <p class="pase-instruccion">
-                        Pasa el dispositivo. El otro jugador no debe mirar 😉
-                    </p>
-                    <button type="button" id="btn-pase-listo" class="boton-principal">
-                        Estoy listo
+            </header>
+
+            <nav class="menu-botones">
+                <div class="selector-modo" role="group" aria-label="Modo de juego">
+                    <button
+                        type="button"
+                        class="opcion-modo"
+                        data-modo="maquina"
+                        aria-pressed="true"
+                        title="Juegas contra la máquina"
+                    >
+                        🤖 1 jugador
+                    </button>
+                    <button
+                        type="button"
+                        class="opcion-modo"
+                        data-modo="dos"
+                        aria-pressed="false"
+                        title="Dos personas en el mismo dispositivo, por turnos"
+                    >
+                        👥 2 jugadores
                     </button>
                 </div>
-            </section>
 
-            <section class="resultado-partida" id="resultado-partida" role="dialog" aria-labelledby="resultado-titulo"
-                aria-live="assertive">
+                <label for="check-juego" class="boton-menu boton-jugar"> Jugar </label>
 
+                <label for="check-reglas" class="boton-menu boton-reglas">
+                    Reglas del juego
+                </label>
 
-                <h2>
-                    Resultado de la ronda
-                </h2>
+                <label for="check-salida" class="boton-menu boton-salir"> Salir </label>
+            </nav>
 
+            <img
+                src="inicio nuevo/qr-domino.png"
+                alt="Código QR de DomUno"
+                class="qr-inicio"
+            />
+        </div>
 
-                <h3 id="resultado-titulo"></h3>
+        <div class="pantalla-salida">
+            <div class="destello-salida"></div>
 
+            <p class="mensaje-salida">
+                ¡Gracias por jugar a
 
-                <p>
+                <img
+                    src="inicio nuevo/logo-domuno.webp"
+                    alt="DomUno"
+                    class="logo-salida-inline"
+                />
 
-                    Ganador:
+                !
+            </p>
 
-                    <strong id="resultado-ganador"></strong>
+            <label for="check-inicio" class="boton-menu boton-jugar boton-volver-salida">
+                Volver al inicio
+            </label>
+        </div>
 
-                </p>
+        <div class="panel-reglas">
+            <div class="panel-reglas-contenido">
+                <h2>Reglas del juego</h2>
 
+                <ul>
+                    <li>
+                        <strong>Cómo jugar una ficha:</strong>
+                        arrástrala hasta uno de los dos extremos del tablero. También
+                        puedes tocar la ficha y después el extremo, hacer doble clic si
+                        solo encaja en un lado, o usar el teclado (Tab para elegir, ← →
+                        para jugar).
+                    </li>
 
-                <p>
-                    Perdedor:
-                    <strong id="resultado-perdedor"></strong>
-                </p>
+                    <li>
+                        <strong>Modo 2 jugadores:</strong>
+                        elígelo en el menú de inicio. Se juega por turnos en el mismo
+                        dispositivo y, entre turno y turno, una pantalla tapa las fichas
+                        para que el otro no las vea.
+                    </li>
 
-                <p id="resultado-ronda" class="resultado-puntos"></p>
+                    <li>
+                        El juego utiliza las 28 fichas tradicionales del dominó
+                        doble-seis.
+                    </li>
 
-                <p id="resultado-detalle" class="resultado-detalle"></p>
+                    <li>
+                        Cada ficha tiene dos mitades, cada una con un número y un color.
+                    </li>
 
-                <div class="barras-puntos" aria-hidden="true">
-                    <div class="barra-puntos">
-                        <span class="barra-nombre" id="barra-nombre-jugador">Tú</span>
-                        <span class="barra-fondo"><span class="barra-relleno barra-jugador"></span></span>
-                        <span class="barra-valor" id="barra-valor-jugador"></span>
-                    </div>
-                    <div class="barra-puntos">
-                        <span class="barra-nombre" id="barra-nombre-maquina">Máquina</span>
-                        <span class="barra-fondo"><span class="barra-relleno barra-maquina"></span></span>
-                        <span class="barra-valor" id="barra-valor-maquina"></span>
+                    <li>
+                        Para colocar una ficha, uno de sus números debe coincidir con el
+                        número de uno de los extremos del tablero.
+                    </li>
+
+                    <li>
+                        Si coincide únicamente el número, la jugada es normal y el turno
+                        pasa al rival.
+                    </li>
+
+                    <li>
+                        Si coinciden
+                        <strong>número y color</strong>, el rival pierde su turno y
+                        vuelves a jugar.
+                    </li>
+
+                    <li>
+                        Si además la ficha es un
+                        <strong>doble</strong>, el rival pierde el turno y roba hasta 2
+                        fichas del pozo.
+                    </li>
+
+                    <li>Los dobles son monocolor.</li>
+
+                    <li>
+                        Si no tienes ninguna ficha jugable, debes robar una ficha del pozo
+                        (solo una por turno): pulsa <strong>Robar</strong> o el propio
+                        pozo. Si no encaja, el turno se pasa solo. Si encaja, eliges:
+                        <strong>jugarla</strong> o <strong>guardártela</strong> y pulsar
+                        Pasar (por ejemplo, para esperar a que coincida el color).
+                    </li>
+
+                    <li>
+                        Si el pozo está vacío y no puedes jugar, el turno se pasa solo.
+                        Teniendo jugada no se puede pasar.
+                    </li>
+
+                    <li>
+                        El borde del tablero hace de semáforo:
+                        <strong>verde</strong> cuando te toca,
+                        <strong>rojo</strong> mientras juega el rival.
+                    </li>
+
+                    <li>Gana la ronda quien se queda primero sin fichas.</li>
+
+                    <li>
+                        Si la ronda se <strong>bloquea</strong> (el pozo está vacío y
+                        nadie puede jugar), gana quien tenga menos puntos en la mano. Si
+                        los dos tienen los mismos, es empate.
+                    </li>
+                </ul>
+
+                <section class="reglas-puntos" aria-labelledby="titulo-reglas-puntos">
+                    <h3 id="titulo-reglas-puntos">Cómo se cuentan los puntos</h3>
+
+                    <ol>
+                        <li>
+                            <strong>Cada ficha vale la suma de sus dos mitades.</strong>
+                            <span class="ejemplo-puntos">
+                                <span class="mini-ficha">6|4</span> = 10 puntos ·
+                                <span class="mini-ficha">0|0</span> = 0 puntos
+                            </span>
+                        </li>
+
+                        <li>
+                            <strong
+                                >Quien gana la ronda se lleva los puntos de las fichas que
+                                le quedan al rival.</strong
+                            >
+                            Tus propias fichas no cuentan.
+                            <span class="ejemplo-puntos">
+                                Si ganas y a la máquina le quedan
+                                <span class="mini-ficha">5|3</span> y
+                                <span class="mini-ficha">2|1</span>, sumas 8 + 3 =
+                                <strong>11 puntos</strong>.
+                            </span>
+                        </li>
+
+                        <li>
+                            <strong>En una ronda bloqueada</strong> se cuentan las dos
+                            manos: gana quien tiene menos y se lleva los puntos del rival.
+                            <span class="ejemplo-puntos">
+                                Tú tienes 7 puntos en la mano y la máquina 12: ganas tú y
+                                sumas <strong>12</strong>.
+                            </span>
+                        </li>
+
+                        <li>
+                            <strong>En un empate nadie suma.</strong>
+                        </li>
+
+                        <li>
+                            Los puntos se van acumulando ronda tras ronda.
+                            <strong>Gana la partida el primero en llegar a 100.</strong>
+                        </li>
+                    </ol>
+
+                    <p class="consejo-puntos">
+                        Consejo: quítate pronto las fichas altas. Si pierdes la ronda, son
+                        las que más puntos le dan al rival.
+                    </p>
+                </section>
+
+                <label for="check-reglas" class="boton-menu boton-cerrar-reglas">
+                    Cerrar
+                </label>
+            </div>
+        </div>
+
+        <div class="marco-madera">
+            <header class="cabecera">
+                <h1>
+                    <img
+                        src="inicio nuevo/logo-domuno.webp"
+                        alt="DomUno"
+                        class="logo-titulo"
+                    />
+                </h1>
+            </header>
+
+            <main>
+                <div class="zona-juego">
+                    <section class="maquina">
+                        <h2 id="titulo-rival">Máquina</h2>
+
+                        <div class="fichas-maquina">
+                            <!--
+                        JavaScript crea aquí
+                        las fichas de la máquina
+                        --></div>
+                    </section>
+
+                    <div class="zona-central">
+                        <div class="zona-fichas">
+                            <section class="zona-pozo panel-cristal">
+                                <h2>Pozo</h2>
+
+                                <div class="fichas-pozo">
+                                    <!--
+                                JavaScript crea aquí
+                                las fichas del pozo
+                                --></div>
+                            </section>
+
+                            <section class="zona-jugador">
+                                <h2 id="titulo-mano">Zona del jugador</h2>
+
+                                <div class="fichas-jugador">
+                                    <!--
+                                JavaScript crea aquí
+                                las fichas del jugador
+                                --></div>
+                            </section>
+                        </div>
+
+                        <div class="tablero-controles">
+                            <section class="tablero-central">
+                                <div class="cadena-fichas">
+                                    <!--
+                                JavaScript coloca aquí
+                                las fichas jugadas
+                                --></div>
+                            </section>
+
+                            <section class="controles panel-cristal">
+                                <h2>Controles</h2>
+
+                                <div class="controles-botones">
+                                    <button type="button" id="btn-robar">
+                                        <span class="boton-icono"> &#8635; </span>
+
+                                        Robar
+                                    </button>
+
+                                    <button type="button" id="btn-pasar">
+                                        <span class="boton-icono"> &#10005; </span>
+
+                                        Pasar
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        id="btn-nueva-partida"
+                                        class="boton-principal"
+                                    >
+                                        <span class="boton-icono"> &#10003; </span>
+                                        <span class="texto-boton">Nueva partida</span>
+                                    </button>
+
+                                    <label class="selector-dificultad">
+                                        <span class="boton-icono"> &#9881; </span>
+                                        <select
+                                            id="select-dificultad"
+                                            aria-label="Dificultad de la máquina"
+                                        >
+                                            <option value="facil">Máquina fácil</option>
+                                            <option value="normal">Máquina normal</option>
+                                            <option value="dificil">
+                                                Máquina difícil
+                                            </option>
+                                        </select>
+                                    </label>
+
+                                    <button
+                                        type="button"
+                                        id="btn-sonido"
+                                        aria-pressed="true"
+                                    >
+                                        <span class="boton-icono">🔊</span>
+                                        <span class="texto-boton">Sonido</span>
+                                    </button>
+
+                                    <label for="check-reglas" class="boton-reglas-juego">
+                                        <span class="boton-icono"> &#8505; </span>
+
+                                        Reglas
+                                    </label>
+
+                                    <label for="check-salida" class="boton-salir-juego">
+                                        <span class="boton-icono"> &#9099; </span>
+
+                                        Salir
+                                    </label>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="espacio-equilibrio"></div>
                     </div>
                 </div>
 
-                <p id="resultado-total" class="resultado-puntos"></p>
+                <div class="zona-lateral">
+                    <section class="informacion-partida panel-cristal">
+                        <h2>Información de la partida</h2>
 
-                <button type="button" id="btn-siguiente-ronda" class="boton-principal">
-                    Siguiente ronda
-                </button>
+                        <p>
+                            Turno:
 
+                            <span id="info-turno"></span>
+                        </p>
 
-            </section>
+                        <p>
+                            Pozo:
 
+                            <span id="info-pozo"></span>
+                        </p>
 
-        </main>
+                        <p>
+                            <em class="etiqueta" id="etiqueta-rival"
+                                >Fichas de la máquina:</em
+                            >
 
+                            <span id="info-maquina"></span>
+                        </p>
 
-    </div>
+                        <p>
+                            <em class="etiqueta" id="etiqueta-jugador"
+                                >Fichas del jugador:</em
+                            >
 
+                            <span id="info-jugador"></span>
+                        </p>
 
-    <script src="domino-logica.js"></script>
+                        <p id="fila-marcador">
+                            Victorias / Derrotas:
+                            <span id="info-marcador"></span>
+                        </p>
 
-    <script src="domino-sonidos.js"></script>
+                        <p>
+                            Ronda:
+                            <span id="info-ronda"></span>
+                        </p>
 
-    <script src="domino-arrastre.js"></script>
+                        <p
+                            id="fila-puntos"
+                            title="Tus puntos / puntos de la máquina. Gana la partida el primero en llegar a 100."
+                        >
+                            <em class="etiqueta" id="etiqueta-puntos"
+                                >Puntos (tú / máq.):</em
+                            >
+                            <span id="info-puntos"></span>
+                        </p>
 
-    <script src="domino-interfaz.js"></script>
+                        <p
+                            id="fila-mano"
+                            title="Lo que vale tu mano ahora. Si pierdes la ronda, la máquina suma estos puntos."
+                        >
+                            <em class="etiqueta" id="etiqueta-mano"
+                                >Puntos en tu mano:</em
+                            >
+                            <span id="info-mano"></span>
+                        </p>
+                    </section>
 
-    <script src="domino-controles.js"></script>
+                    <section class="leyenda-estados panel-cristal">
+                        <h2>Leyenda y efectos</h2>
 
-    <script src="domino-cursor.js"></script>
+                        <ul class="lista-estados">
+                            <li>
+                                <span class="estado-punto estado-jugable"></span>
 
-    <script src="domino-instalable.js"></script>
+                                Jugable
+                            </li>
 
+                            <li>
+                                <span class="estado-punto estado-seleccionada"></span>
 
-</body>
+                                Seleccionada
+                            </li>
 
+                            <li>
+                                <span class="estado-punto estado-no-jugable"></span>
+
+                                No jugable
+                            </li>
+
+                            <li class="separador-reglas">Mismo número: jugada normal</li>
+
+                            <li>Número + color: bloquea al rival</li>
+
+                            <li>Doble + color: bloquea y roba 2</li>
+                        </ul>
+                    </section>
+
+                    <section class="zona-mensajes panel-cristal">
+                        <h2>Zona de mensajes</h2>
+
+                        <p id="mensaje-juego" role="status" aria-live="polite"></p>
+                    </section>
+                </div>
+
+                <!-- Modo 2 jugadores: tapa la mano mientras se pasa el dispositivo -->
+                <section
+                    class="pantalla-pase"
+                    id="pantalla-pase"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="pase-titulo"
+                    hidden
+                >
+                    <div class="pase-contenido">
+                        <p class="pase-icono" aria-hidden="true">🔄</p>
+                        <h2 id="pase-titulo">Turno del Jugador 2</h2>
+                        <p id="pase-resumen" class="pase-resumen"></p>
+                        <p class="pase-instruccion">
+                            Pasa el dispositivo. El otro jugador no debe mirar 😉
+                        </p>
+                        <button type="button" id="btn-pase-listo" class="boton-principal">
+                            Estoy listo
+                        </button>
+                    </div>
+                </section>
+
+                <section
+                    class="resultado-partida"
+                    id="resultado-partida"
+                    role="dialog"
+                    aria-labelledby="resultado-titulo"
+                    aria-live="assertive"
+                >
+                    <h2>Resultado de la ronda</h2>
+
+                    <h3 id="resultado-titulo"></h3>
+
+                    <p>
+                        Ganador:
+
+                        <strong id="resultado-ganador"></strong>
+                    </p>
+
+                    <p>
+                        Perdedor:
+                        <strong id="resultado-perdedor"></strong>
+                    </p>
+
+                    <p id="resultado-ronda" class="resultado-puntos"></p>
+
+                    <p id="resultado-detalle" class="resultado-detalle"></p>
+
+                    <div class="barras-puntos" aria-hidden="true">
+                        <div class="barra-puntos">
+                            <span class="barra-nombre" id="barra-nombre-jugador">Tú</span>
+                            <span class="barra-fondo"
+                                ><span class="barra-relleno barra-jugador"></span
+                            ></span>
+                            <span class="barra-valor" id="barra-valor-jugador"></span>
+                        </div>
+                        <div class="barra-puntos">
+                            <span class="barra-nombre" id="barra-nombre-maquina"
+                                >Máquina</span
+                            >
+                            <span class="barra-fondo"
+                                ><span class="barra-relleno barra-maquina"></span
+                            ></span>
+                            <span class="barra-valor" id="barra-valor-maquina"></span>
+                        </div>
+                    </div>
+
+                    <p id="resultado-total" class="resultado-puntos"></p>
+
+                    <button
+                        type="button"
+                        id="btn-siguiente-ronda"
+                        class="boton-principal"
+                    >
+                        Siguiente ronda
+                    </button>
+                </section>
+            </main>
+        </div>
+
+        <script src="domino-logica.js"></script>
+
+        <script src="domino-sonidos.js"></script>
+
+        <script src="domino-arrastre.js"></script>
+
+        <script src="domino-interfaz.js"></script>
+
+        <script src="domino-controles.js"></script>
+
+        <script src="domino-cursor.js"></script>
+
+        <script src="domino-instalable.js"></script>
+    </body>
 </html>

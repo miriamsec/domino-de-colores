@@ -31,7 +31,6 @@ let fichaArrastrada = null;
 // al soltar no seleccione la ficha (sección 6 de la guía).
 let seEstaArrastrando = false;
 
-
 /* ---------- Comprobaciones ---------- */
 
 function encajaEnLado(ficha, lado) {
@@ -46,10 +45,7 @@ function encajaEnLado(ficha, lado) {
 // que se ve y no está la pantalla de "pasa el dispositivo".
 function puedeMoverFichas() {
     return (
-        esHumano(turno) &&
-        turno === ladoVisible &&
-        !pasePendiente &&
-        !partidaTerminada
+        esHumano(turno) && turno === ladoVisible && !pasePendiente && !partidaTerminada
     );
 }
 
@@ -57,7 +53,6 @@ function puedeMoverFichas() {
 function obtenerFichaActiva() {
     return fichaArrastrada || fichaSeleccionada;
 }
-
 
 /* ---------- Extremos del tablero (zonas soltables) ---------- */
 
@@ -74,8 +69,7 @@ function crearExtremoTablero(lado) {
             : "Jugar en el extremo derecho"
     );
 
-    const numero =
-        lado === "izquierda" ? extremoIzquierdo : extremoDerecho;
+    const numero = lado === "izquierda" ? extremoIzquierdo : extremoDerecho;
 
     extremo.innerHTML =
         lado === "izquierda"
@@ -95,8 +89,9 @@ function crearExtremoTablero(lado) {
         event.preventDefault();
 
         // Si no encaja, el cursor muestra "prohibido".
-        event.dataTransfer.dropEffect =
-            encajaEnLado(fichaArrastrada, lado) ? "move" : "none";
+        event.dataTransfer.dropEffect = encajaEnLado(fichaArrastrada, lado)
+            ? "move"
+            : "none";
     });
 
     extremo.addEventListener("dragenter", function (event) {
@@ -140,9 +135,7 @@ function crearExtremoTablero(lado) {
     extremo.addEventListener("click", function () {
         if (fichaSeleccionada === null) {
             if (puedeMoverFichas()) {
-                mostrarMensaje(
-                    "Primero elige una ficha de tu mano."
-                );
+                mostrarMensaje("Primero elige una ficha de tu mano.");
             }
             return;
         }
@@ -163,42 +156,25 @@ function actualizarZonasExtremos() {
         const hayFicha = ficha !== null && puedeMoverFichas();
         const encaja = hayFicha && encajaEnLado(ficha, lado);
 
-        extremo.classList.toggle(
-            "extremo--visible",
-            puedeMoverFichas()
-        );
+        extremo.classList.toggle("extremo--visible", puedeMoverFichas());
         extremo.classList.toggle("extremo--valido", encaja);
-        extremo.classList.toggle(
-            "extremo--invalido",
-            hayFicha && !encaja
-        );
+        extremo.classList.toggle("extremo--invalido", hayFicha && !encaja);
     }
 }
-
 
 /* ---------- Fichas de la mano (elementos arrastrables) ---------- */
 
 function prepararFichaArrastrable(fichaVisual, ficha) {
-    const sePuedeArrastrar =
-        puedeMoverFichas() && esJugable(ficha);
+    const sePuedeArrastrar = puedeMoverFichas() && esJugable(ficha);
 
     // Obligatorio: sin draggable="true" un <div> no se arrastra.
-    fichaVisual.setAttribute(
-        "draggable",
-        sePuedeArrastrar ? "true" : "false"
-    );
+    fichaVisual.setAttribute("draggable", sePuedeArrastrar ? "true" : "false");
 
     // Accesibilidad: se puede enfocar con Tab y usar con teclado.
     fichaVisual.tabIndex = 0;
     fichaVisual.setAttribute("role", "button");
-    fichaVisual.setAttribute(
-        "aria-label",
-        `Ficha ${ficha.numeroA} y ${ficha.numeroB}`
-    );
-    fichaVisual.setAttribute(
-        "aria-pressed",
-        String(ficha === fichaSeleccionada)
-    );
+    fichaVisual.setAttribute("aria-label", `Ficha ${ficha.numeroA} y ${ficha.numeroB}`);
+    fichaVisual.setAttribute("aria-pressed", String(ficha === fichaSeleccionada));
 
     /* --- Ratón: Drag and Drop API --- */
 
@@ -211,10 +187,7 @@ function prepararFichaArrastrable(fichaVisual, ficha) {
         seEstaArrastrando = true;
         fichaArrastrada = ficha;
 
-        event.dataTransfer.setData(
-            "text/plain",
-            `${ficha.numeroA}-${ficha.numeroB}`
-        );
+        event.dataTransfer.setData("text/plain", `${ficha.numeroA}-${ficha.numeroB}`);
         event.dataTransfer.effectAllowed = "move";
 
         fichaVisual.classList.add("ficha--arrastrando");
@@ -258,14 +231,10 @@ function prepararFichaArrastrable(fichaVisual, ficha) {
 
         if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
-            jugarFichaEnLado(
-                ficha,
-                event.key === "ArrowLeft" ? "izquierda" : "derecha"
-            );
+            jugarFichaEnLado(ficha, event.key === "ArrowLeft" ? "izquierda" : "derecha");
         }
     });
 }
-
 
 /* ---------- Arrastre táctil (dedo) ---------- */
 
@@ -334,14 +303,9 @@ function moverArrastreTactil(event) {
     datos.fantasma.style.top = event.clientY + "px";
 
     // ¿Qué extremo hay debajo del dedo?
-    const debajo = document.elementFromPoint(
-        event.clientX,
-        event.clientY
-    );
+    const debajo = document.elementFromPoint(event.clientX, event.clientY);
 
-    const extremo = debajo
-        ? debajo.closest(".extremo-tablero")
-        : null;
+    const extremo = debajo ? debajo.closest(".extremo-tablero") : null;
 
     if (extremo !== datos.extremoActual) {
         if (datos.extremoActual) {

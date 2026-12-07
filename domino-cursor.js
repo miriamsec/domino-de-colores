@@ -82,7 +82,6 @@
     let ratonX = -100;
     let ratonY = -100;
     let anteriorX = -100;
-    let anteriorY = -100;
     let inclinacion = 0;
     let escala = 1;
     let visible = false;
@@ -99,12 +98,12 @@
 
         inclinacion += (objetivo - inclinacion) * 0.18;
         anteriorX = ratonX;
-        anteriorY = ratonY;
 
-        const escalaObjetivo =
-            cursor.classList.contains("cursor--pulsando") ? 0.86
-                : cursor.classList.contains("cursor--activo") ? 1.12
-                    : 1;
+        const escalaObjetivo = cursor.classList.contains("cursor--pulsando")
+            ? 0.86
+            : cursor.classList.contains("cursor--activo")
+              ? 1.12
+              : 1;
 
         escala += (escalaObjetivo - escala) * 0.3;
 
@@ -126,10 +125,10 @@
 
             const tamano = 1 - indice / LONGITUD_ESTELA;
 
-            punto.elemento.style.transform =
-                `translate(${punto.x}px, ${punto.y}px) scale(${tamano.toFixed(2)})`;
-            punto.elemento.style.opacity =
-                visible ? Math.min(0.75, distancia / 40).toFixed(2) : "0";
+            punto.elemento.style.transform = `translate(${punto.x}px, ${punto.y}px) scale(${tamano.toFixed(2)})`;
+            punto.elemento.style.opacity = visible
+                ? Math.min(0.75, distancia / 40).toFixed(2)
+                : "0";
 
             siguienteX = punto.x;
             siguienteY = punto.y;
@@ -157,38 +156,42 @@
 
     /* ---------- Eventos ---------- */
 
-    document.addEventListener("pointermove", function (event) {
-        if (event.pointerType !== "mouse") {
-            // Con el dedo en un portátil táctil, se esconde la mano.
-            mostrar(false);
-            return;
-        }
-
-        if (!visible) {
-            // Al aparecer, la estela sale desde el ratón y no desde la esquina.
-            anteriorX = event.clientX;
-            for (const punto of estela) {
-                punto.x = event.clientX;
-                punto.y = event.clientY;
+    document.addEventListener(
+        "pointermove",
+        function (event) {
+            if (event.pointerType !== "mouse") {
+                // Con el dedo en un portátil táctil, se esconde la mano.
+                mostrar(false);
+                return;
             }
-        }
 
-        ratonX = event.clientX;
-        ratonY = event.clientY;
+            if (!visible) {
+                // Al aparecer, la estela sale desde el ratón y no desde la esquina.
+                anteriorX = event.clientX;
+                for (const punto of estela) {
+                    punto.x = event.clientX;
+                    punto.y = event.clientY;
+                }
+            }
 
-        mostrar(true);
+            ratonX = event.clientX;
+            ratonY = event.clientY;
 
-        const objetivo = event.target.closest
-            ? event.target.closest(SELECTOR_INTERACTIVO)
-            : null;
-        const fichaJugable = event.target.closest
-            ? event.target.closest(".fichas-jugador .ficha.jugable")
-            : null;
+            mostrar(true);
 
-        cursor.classList.toggle("cursor--activo", Boolean(objetivo || fichaJugable));
+            const objetivo = event.target.closest
+                ? event.target.closest(SELECTOR_INTERACTIVO)
+                : null;
+            const fichaJugable = event.target.closest
+                ? event.target.closest(".fichas-jugador .ficha.jugable")
+                : null;
 
-        despertar();
-    }, { passive: true });
+            cursor.classList.toggle("cursor--activo", Boolean(objetivo || fichaJugable));
+
+            despertar();
+        },
+        { passive: true }
+    );
 
     document.addEventListener("pointerdown", function (event) {
         if (event.pointerType !== "mouse") {

@@ -51,12 +51,14 @@ function guardarFuentes(cache) {
                 return;
             }
 
-            return cache.put(URL_FUENTES, respuesta.clone())
+            return cache
+                .put(URL_FUENTES, respuesta.clone())
                 .then(function () {
                     return respuesta.text();
                 })
                 .then(function (css) {
-                    const enlaces = css.match(/https:\/\/fonts\.gstatic\.com\/[^)'"]+/g) || [];
+                    const enlaces =
+                        css.match(/https:\/\/fonts\.gstatic\.com\/[^)'"]+/g) || [];
 
                     // Sin repetidos: addAll falla si hay dos iguales
                     // (los dos grosores de Fredoka usan el mismo archivo).
@@ -70,7 +72,8 @@ function guardarFuentes(cache) {
 
 self.addEventListener("install", function (evento) {
     evento.waitUntil(
-        caches.open(VERSION)
+        caches
+            .open(VERSION)
             .then(function (cache) {
                 return cache.addAll(ARCHIVOS).then(function () {
                     return guardarFuentes(cache);
@@ -85,7 +88,8 @@ self.addEventListener("install", function (evento) {
 // Borra las copias de versiones anteriores.
 self.addEventListener("activate", function (evento) {
     evento.waitUntil(
-        caches.keys()
+        caches
+            .keys()
             .then(function (nombres) {
                 return Promise.all(
                     nombres
@@ -116,8 +120,7 @@ self.addEventListener("fetch", function (evento) {
     // Cualquier otra cosa va directa a internet.
     const esDelJuego = url.origin === self.location.origin;
     const esFuente =
-        url.hostname === "fonts.googleapis.com" ||
-        url.hostname === "fonts.gstatic.com";
+        url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
 
     if (!esDelJuego && !esFuente) {
         return;
@@ -125,7 +128,8 @@ self.addEventListener("fetch", function (evento) {
 
     evento.respondWith(
         caches.open(VERSION).then(function (cache) {
-            return cache.match(peticion, { ignoreSearch: esDelJuego })
+            return cache
+                .match(peticion, { ignoreSearch: esDelJuego })
                 .then(function (guardada) {
                     const descarga = fetch(peticion)
                         .then(function (respuesta) {
