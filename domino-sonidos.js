@@ -23,7 +23,9 @@ function obtenerContextoAudio() {
         return null;
     }
 
-    const ClaseAudio = window.AudioContext || window.webkitAudioContext;
+    // Safari antiguo usa el nombre webkitAudioContext (no está en los tipos).
+    const ClaseAudio =
+        window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
 
     if (!ClaseAudio) {
         return null;
@@ -42,6 +44,13 @@ function obtenerContextoAudio() {
 
 // Toca una nota corta.
 // frecuencia: en Hz · inicio: segundos desde ahora · duracion: segundos
+/**
+ * @param {number} frecuencia En Hz.
+ * @param {number} inicio Segundos desde ahora.
+ * @param {number} duracion En segundos.
+ * @param {OscillatorType} [tipo]
+ * @param {number} [volumen]
+ */
 function tocarNota(frecuencia, inicio, duracion, tipo, volumen) {
     const audio = obtenerContextoAudio();
 
@@ -109,6 +118,9 @@ function sonidoDerrota() {
     });
 }
 
+/**
+ * @param {boolean} activado
+ */
 function cambiarSonido(activado) {
     sonidoActivado = activado;
 

@@ -179,11 +179,11 @@
 
             mostrar(true);
 
-            const objetivo = event.target.closest
-                ? event.target.closest(SELECTOR_INTERACTIVO)
-                : null;
-            const fichaJugable = event.target.closest
-                ? event.target.closest(".fichas-jugador .ficha.jugable")
+            // El destino puede no ser un elemento (por ejemplo, el documento).
+            const destino = event.target instanceof Element ? event.target : null;
+            const objetivo = destino ? destino.closest(SELECTOR_INTERACTIVO) : null;
+            const fichaJugable = destino
+                ? destino.closest(".fichas-jugador .ficha.jugable")
                 : null;
 
             cursor.classList.toggle("cursor--activo", Boolean(objetivo || fichaJugable));

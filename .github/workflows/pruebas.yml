@@ -1,6 +1,6 @@
 # Cada vez que se sube algo a GitHub o se abre un pull request:
-# revisa el código con ESLint, el formato con Prettier y ejecuta
-# las pruebas (npm test). En el repo aparece un ✅ si todo va bien
+# revisa el código con ESLint, los tipos con TypeScript, el formato
+# con Prettier y ejecuta las pruebas (npm test). En el repo aparece un ✅ si todo va bien
 # o un ❌ si algo falla.
 name: Pruebas
 
@@ -22,11 +22,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Instalar ESLint y Prettier
+      - name: Instalar las herramientas (ESLint, TypeScript, Prettier)
         run: npm ci
 
       - name: Revisar el código (ESLint)
         run: npm run lint
+
+      - name: Revisar los tipos (JSDoc + TypeScript)
+        run: npm run tipos
 
       - name: Revisar el formato (Prettier)
         run: npm run formato:revisar

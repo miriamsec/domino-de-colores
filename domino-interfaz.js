@@ -1,3 +1,22 @@
+/**
+ * Busca un elemento del HTML. Con el tipo HTMLElement, VS Code sabe
+ * que tiene .hidden, .title, .focus(), .style, .dataset...
+ * @param {string} selector Selector CSS, por ejemplo "#pantalla-pase".
+ * @returns {HTMLElement | null}
+ */
+function buscarElemento(selector) {
+    return document.querySelector(selector);
+}
+
+/**
+ * Igual que buscarElemento, pero para botones (tienen .disabled).
+ * @param {string} selector
+ * @returns {HTMLButtonElement | null}
+ */
+function buscarBoton(selector) {
+    return document.querySelector(selector);
+}
+
 // Cuántos puntos lleva cada fila (arriba, centro, abajo)
 // para cada número del 0 al 6.
 const PUNTOS_POR_FILA = [
@@ -10,6 +29,10 @@ const PUNTOS_POR_FILA = [
     [2, 2, 2]
 ];
 
+/**
+ * @param {number} numero Del 0 al 6.
+ * @returns {HTMLElement}
+ */
 function crearPuntos(numero) {
     const contenedor = document.createElement("div");
     contenedor.classList.add("patron-puntos");
@@ -39,6 +62,10 @@ function crearPuntos(numero) {
     return contenedor;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @returns {HTMLElement}
+ */
 function crearFichaVisual(ficha) {
     const fichaVisual = document.createElement("div");
     fichaVisual.classList.add("ficha");
@@ -73,6 +100,7 @@ function crearFichaOculta() {
     return fichaOculta;
 }
 
+/** @type {Ficha | null} */
 let fichaSeleccionada = null;
 
 /* ---------- Modo de juego: nombres y mano visible ---------- */
@@ -82,6 +110,10 @@ function enModoDos() {
 }
 
 // Nombre para frases: "Tú" / "La máquina" o "Jugador 1" / "Jugador 2".
+/**
+ * @param {Quien} quien
+ * @returns {string}
+ */
 function nombreDe(quien) {
     if (enModoDos()) {
         return quien === "jugador" ? "Jugador 1" : "Jugador 2";
@@ -91,6 +123,10 @@ function nombreDe(quien) {
 }
 
 // Nombre corto para etiquetas y títulos.
+/**
+ * @param {Quien} quien
+ * @returns {string}
+ */
 function etiquetaDe(quien) {
     if (enModoDos()) {
         return quien === "jugador" ? "Jugador 1" : "Jugador 2";
@@ -108,6 +144,7 @@ function textoEspera() {
 // Mano que se ve abajo. Contra la máquina siempre es la tuya;
 // con 2 jugadores, la de quien tiene el turno (tras pasar el
 // dispositivo).
+/** @type {Quien} */
 let ladoVisible = "jugador";
 
 // true mientras se muestra la pantalla de "pasa el dispositivo".
@@ -181,10 +218,13 @@ function mostrarFichasJugador() {
             zonaFichasJugador.children.length - 1
         );
 
-        zonaFichasJugador.children[nuevaPosicion].focus();
+        /** @type {HTMLElement} */ (zonaFichasJugador.children[nuevaPosicion]).focus();
     }
 }
 
+/**
+ * @param {Ficha} ficha
+ */
 function seleccionarFicha(ficha) {
     if (partidaTerminada) {
         return;
@@ -213,6 +253,9 @@ function seleccionarFicha(ficha) {
     actualizarZonasExtremos();
 }
 
+/**
+ * @param {Ficha} ficha
+ */
 function jugarFichaAutomatica(ficha) {
     if (!puedeMoverFichas()) {
         return;
@@ -305,19 +348,25 @@ function actualizarInformacionPartida() {
         infoTurno.textContent = etiquetaDe(turno);
     }
 
-    infoPozo.textContent = fichasPozo.length;
-    infoMaquina.textContent = manoDe(rivalDe(ladoVisible)).length;
-    infoJugador.textContent = manoDe(ladoVisible).length;
+    infoPozo.textContent = String(fichasPozo.length);
+    infoMaquina.textContent = String(manoDe(rivalDe(ladoVisible)).length);
+    infoJugador.textContent = String(manoDe(ladoVisible).length);
 
     const infoMano = document.querySelector("#info-mano");
 
     if (infoMano) {
-        infoMano.textContent = pasePendiente ? "?" : calcularPuntos(manoDe(ladoVisible));
+        infoMano.textContent = pasePendiente
+            ? "?"
+            : String(calcularPuntos(manoDe(ladoVisible)));
     }
 
     actualizarTextosDeModo();
 }
 
+/**
+ * @param {string} selector
+ * @param {string} texto
+ */
 function ponerTexto(selector, texto) {
     const elemento = document.querySelector(selector);
 
@@ -344,7 +393,7 @@ function actualizarTextosDeModo() {
     ponerTexto("#barra-nombre-jugador", dos ? "Jugador 1" : "Tú");
     ponerTexto("#barra-nombre-maquina", dos ? "Jugador 2" : "Máquina");
 
-    const filaPuntos = document.querySelector("#fila-puntos");
+    const filaPuntos = buscarElemento("#fila-puntos");
 
     if (filaPuntos) {
         filaPuntos.title = dos
@@ -352,7 +401,7 @@ function actualizarTextosDeModo() {
             : "Tus puntos / puntos de la máquina. Gana la partida el primero en llegar a 100.";
     }
 
-    const filaMano = document.querySelector("#fila-mano");
+    const filaMano = buscarElemento("#fila-mano");
 
     if (filaMano) {
         filaMano.title = dos
@@ -361,21 +410,23 @@ function actualizarTextosDeModo() {
     }
 
     // Las victorias y la dificultad solo tienen sentido contra la máquina.
-    const filaMarcador = document.querySelector("#fila-marcador");
+    const filaMarcador = buscarElemento("#fila-marcador");
 
     if (filaMarcador) {
         filaMarcador.hidden = dos;
     }
 
-    const selectorDificultad = document.querySelector(".selector-dificultad");
+    const selectorDificultad = buscarElemento(".selector-dificultad");
 
     if (selectorDificultad) {
         selectorDificultad.hidden = dos;
     }
 
-    document.querySelectorAll(".opcion-modo").forEach(function (boton) {
-        boton.setAttribute("aria-pressed", String(boton.dataset.modo === modoJuego));
-    });
+    document
+        .querySelectorAll(".opcion-modo")
+        .forEach(function (/** @type {HTMLElement} */ boton) {
+            boton.setAttribute("aria-pressed", String(boton.dataset.modo === modoJuego));
+        });
 }
 
 function actualizarInterfazVisual() {
@@ -393,12 +444,20 @@ function actualizarInterfazVisual() {
     }
 }
 
+/**
+ * @param {string} texto
+ */
 function mostrarMensaje(texto) {
     const zonaMensaje = document.querySelector("#mensaje-juego");
     zonaMensaje.textContent = texto;
 }
 
 // " y roba 2 fichas", " y roba 1 ficha" o un aviso si el pozo estaba vacío.
+/**
+ * @param {number} cantidad
+ * @param {string} verbo "roba" o "robas".
+ * @returns {string}
+ */
 function textoFichasRobadas(cantidad, verbo) {
     if (cantidad === 0) {
         return " (el pozo está vacío, no hay nada que robar)";
@@ -506,7 +565,7 @@ function mostrarResultadoFinal() {
     zonaResultado.classList.add("visible");
 
     // Con teclado, el foco va directo al botón para seguir jugando.
-    const botonSiguiente = document.querySelector("#btn-siguiente-ronda");
+    const botonSiguiente = buscarElemento("#btn-siguiente-ronda");
 
     if (botonSiguiente) {
         botonSiguiente.focus();
@@ -622,6 +681,9 @@ function actualizarIndicadorTurno() {
 
 // El pozo funciona como el botón Robar: solo se ilumina y
 // responde cuando se puede robar.
+/**
+ * @param {boolean} activo
+ */
 function marcarPozoActivo(activo) {
     const pozo = document.querySelector(".zona-pozo");
 
@@ -639,8 +701,8 @@ function marcarPozoActivo(activo) {
 }
 
 function desactivarControlesJugador() {
-    const botonRobar = document.querySelector("#btn-robar");
-    const botonPasar = document.querySelector("#btn-pasar");
+    const botonRobar = buscarBoton("#btn-robar");
+    const botonPasar = buscarBoton("#btn-pasar");
 
     botonRobar.disabled = true;
     botonPasar.disabled = true;
@@ -667,8 +729,8 @@ function activarControlesJugador() {
     // guardársela y pasar. Es para lo único que sirve el botón Pasar.
     const puedeGuardar = haRobado && jugables.length > 0;
 
-    const botonRobar = document.querySelector("#btn-robar");
-    const botonPasar = document.querySelector("#btn-pasar");
+    const botonRobar = buscarBoton("#btn-robar");
+    const botonPasar = buscarBoton("#btn-pasar");
 
     // Robar solo se activa cuando es la única opción, así que
     // se ilumina como guía (también el pozo).
@@ -726,6 +788,12 @@ function programarPaseAutomatico() {
 
 // Texto corto con lo que acaba de hacer alguien
 // ("La máquina ha jugado 3|5 a la izquierda.").
+/**
+ * @param {Quien} quien
+ * @param {boolean} haJugado
+ * @param {boolean} haRobado
+ * @returns {string}
+ */
 function describirJugada(quien, haJugado, haRobado) {
     const nombre = nombreDe(quien);
 
@@ -747,12 +815,15 @@ function describirJugada(quien, haJugado, haRobado) {
 }
 
 // Cartel y destello de colores cuando hay combo de color.
+/**
+ * @param {Efecto | null} efecto
+ */
 function mostrarAnimacionEfecto(efecto) {
     if (!efecto) {
         return;
     }
 
-    const tableroCentral = document.querySelector(".tablero-central");
+    const tableroCentral = buscarElemento(".tablero-central");
 
     if (!tableroCentral) {
         return;
@@ -826,12 +897,17 @@ let idRonda = 0;
 let turnoMaquinaEnEspera = false;
 
 function juegoVisible() {
-    const vistaJuego = document.querySelector("#check-juego");
+    const vistaJuego = /** @type {HTMLInputElement | null} */ (
+        document.querySelector("#check-juego")
+    );
     return vistaJuego === null || vistaJuego.checked;
 }
 
 // "previo" es lo que acaba de pasar (p. ej. "Has pasado el turno."),
 // para que no lo tape el mensaje de que la máquina está pensando.
+/**
+ * @param {string} [previo] Mensaje de lo que acaba de pasar.
+ */
 function ejecutarTurnoMaquinaVisual(previo = "") {
     if (partidaTerminada) {
         mostrarMensajeResultado();
@@ -928,6 +1004,9 @@ function textoTuTurno() {
    Entre turnos se tapa la mano para que el otro no la vea.
 */
 
+/**
+ * @param {string} [resumen] Lo que acaba de hacer el otro jugador.
+ */
 function mostrarPantallaPase(resumen) {
     pasePendiente = true;
     fichaSeleccionada = null;
@@ -935,7 +1014,7 @@ function mostrarPantallaPase(resumen) {
     ponerTexto("#pase-titulo", `Turno del ${etiquetaDe(turno)}`);
     ponerTexto("#pase-resumen", resumen || "");
 
-    const pantalla = document.querySelector("#pantalla-pase");
+    const pantalla = buscarElemento("#pantalla-pase");
 
     if (pantalla) {
         pantalla.hidden = false;
@@ -944,7 +1023,7 @@ function mostrarPantallaPase(resumen) {
     actualizarInterfazVisual();
     mostrarMensaje(`Pasa el dispositivo al ${etiquetaDe(turno)}.`);
 
-    const boton = document.querySelector("#btn-pase-listo");
+    const boton = buscarElemento("#btn-pase-listo");
 
     if (boton && juegoVisible()) {
         boton.focus();
@@ -952,7 +1031,7 @@ function mostrarPantallaPase(resumen) {
 }
 
 function ocultarPantallaPase() {
-    const pantalla = document.querySelector("#pantalla-pase");
+    const pantalla = buscarElemento("#pantalla-pase");
 
     if (pantalla) {
         pantalla.hidden = true;
@@ -1140,6 +1219,10 @@ function mostrarPuntosEnResultado() {
 }
 
 // "6|4 + 2|1 = 13" a partir de una mano.
+/**
+ * @param {Ficha[]} mano
+ * @returns {string} Por ejemplo "6|4 + 2|1 = 13".
+ */
 function sumaDeMano(mano) {
     if (mano.length === 0) {
         return "0";
@@ -1199,29 +1282,37 @@ function mostrarDetallePuntos() {
     }
 }
 
+/**
+ * Explica de dónde salen los puntos en el modo 2 jugadores.
+ * @param {boolean} bloqueada true si la ronda terminó sin que nadie pudiera jugar.
+ * @returns {string}
+ */
 function detallePuntosDosJugadores(bloqueada) {
     const manos =
         `Jugador 1: ${sumaDeMano(fichasJugador)} puntos. ` +
         `Jugador 2: ${sumaDeMano(fichasMaquina)} puntos. `;
+    const bloqueo = "Ronda bloqueada: el pozo está vacío y nadie puede jugar. ";
+
+    // Solo hay empate en una ronda bloqueada con los mismos puntos.
+    if (resultadoPartida === "empate") {
+        return bloqueo + manos + "Empate a puntos: nadie suma.";
+    }
+
+    // A partir de aquí ha ganado alguien: el ganador es un Quien.
+    const ganador = resultadoPartida;
+    const perdedor = rivalDe(ganador);
 
     if (bloqueada) {
-        const conclusion =
-            resultadoPartida === "empate"
-                ? "Empate a puntos: nadie suma."
-                : `${nombreDe(resultadoPartida)} tiene menos, así que gana ` +
-                  `y se lleva los puntos del ${nombreDe(rivalDe(resultadoPartida))}.`;
-
         return (
-            "Ronda bloqueada: el pozo está vacío y nadie puede jugar. " +
+            bloqueo +
             manos +
-            conclusion
+            `${nombreDe(ganador)} tiene menos, así que gana ` +
+            `y se lleva los puntos del ${nombreDe(perdedor)}.`
         );
     }
 
-    const perdedor = rivalDe(resultadoPartida);
-
     return (
-        `${nombreDe(resultadoPartida)} se ha quedado sin fichas y suma ` +
+        `${nombreDe(ganador)} se ha quedado sin fichas y suma ` +
         `lo que vale la mano del ${nombreDe(perdedor)}: ` +
         `${sumaDeMano(manoDe(perdedor))} puntos.`
     );
@@ -1234,7 +1325,7 @@ function mostrarBarrasPuntos() {
     ];
 
     for (const [quien, puntos] of barras) {
-        const relleno = document.querySelector(`.barra-${quien}`);
+        const relleno = buscarElemento(`.barra-${quien}`);
         const valor = document.querySelector(`#barra-valor-${quien}`);
 
         if (relleno) {
@@ -1267,7 +1358,9 @@ function actualizarBotonNuevaPartida() {
 */
 
 function prepararOpciones() {
-    const selectorDificultad = document.querySelector("#select-dificultad");
+    const selectorDificultad = /** @type {HTMLSelectElement | null} */ (
+        document.querySelector("#select-dificultad")
+    );
 
     if (selectorDificultad) {
         selectorDificultad.value = dificultad;
@@ -1309,33 +1402,35 @@ function prepararOpciones() {
 }
 
 function prepararModoDeJuego() {
-    document.querySelectorAll(".opcion-modo").forEach(function (boton) {
-        boton.addEventListener("click", function () {
-            const nuevoModo = boton.dataset.modo;
+    document
+        .querySelectorAll(".opcion-modo")
+        .forEach(function (/** @type {HTMLElement} */ boton) {
+            boton.addEventListener("click", function () {
+                const nuevoModo = boton.dataset.modo;
 
-            if (nuevoModo === modoJuego) {
-                return;
-            }
+                if (nuevoModo === modoJuego) {
+                    return;
+                }
 
-            // Cambiar de modo empieza una partida nueva.
-            const hayPartidaEnCurso =
-                rondas.jugador > 0 ||
-                rondas.maquina > 0 ||
-                rondas.ronda > 1 ||
-                (!partidaTerminada && tablero.length > 1);
+                // Cambiar de modo empieza una partida nueva.
+                const hayPartidaEnCurso =
+                    rondas.jugador > 0 ||
+                    rondas.maquina > 0 ||
+                    rondas.ronda > 1 ||
+                    (!partidaTerminada && tablero.length > 1);
 
-            if (
-                hayPartidaEnCurso &&
-                !confirm("Cambiar de modo empieza una partida nueva. ¿Seguir?")
-            ) {
-                return;
-            }
+                if (
+                    hayPartidaEnCurso &&
+                    !confirm("Cambiar de modo empieza una partida nueva. ¿Seguir?")
+                ) {
+                    return;
+                }
 
-            cambiarModo(nuevoModo);
-            reiniciarPuntos();
-            empezarNuevaPartida();
+                cambiarModo(nuevoModo);
+                reiniciarPuntos();
+                empezarNuevaPartida();
+            });
         });
-    });
 
     const botonListo = document.querySelector("#btn-pase-listo");
 

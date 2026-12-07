@@ -3,6 +3,12 @@
    Esta función la usan el arrastre, los toques en los extremos,
    el doble clic y las flechas del teclado (ver domino-arrastre.js).
 */
+/**
+ * Juega una ficha de quien tiene el turno. La usan todas las formas de jugar.
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {boolean} false si la jugada no se ha podido hacer.
+ */
 function jugarFichaEnLado(ficha, lado) {
     if (partidaTerminada) {
         return false;
@@ -102,7 +108,7 @@ zonaPozo.addEventListener("click", function () {
     }
 });
 
-zonaPozo.addEventListener("keydown", function (event) {
+zonaPozo.addEventListener("keydown", function (/** @type {KeyboardEvent} */ event) {
     if (
         zonaPozo.classList.contains("pozo--activo") &&
         (event.key === "Enter" || event.key === " ")
@@ -174,7 +180,9 @@ function empezarRonda() {
     ladoVisible = "jugador";
     pasePendiente = false;
 
-    const pantallaPase = document.querySelector("#pantalla-pase");
+    const pantallaPase = /** @type {HTMLElement | null} */ (
+        document.querySelector("#pantalla-pase")
+    );
 
     if (pantallaPase) {
         pantallaPase.hidden = true;

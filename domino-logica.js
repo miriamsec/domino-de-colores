@@ -4,7 +4,57 @@
    No toca el HTML: de eso se encarga domino-interfaz.js.
 */
 
+/*
+   TIPOS (JSDoc)
+   No cambian nada al ejecutar el juego: son comentarios que leen
+   VS Code y "npm run tipos" para avisar si, por ejemplo, se pasa
+   un número donde va una ficha o se escribe "izquierdo" en vez de
+   "izquierda".
+*/
+
+/** @typedef {"red" | "yellow" | "blue" | "green"} Color */
+
+/**
+ * Cada uno de los dos lados de la mesa. En el modo 2 jugadores el
+ * lado "maquina" lo maneja el Jugador 2.
+ * @typedef {"jugador" | "maquina"} Quien
+ */
+
+/** @typedef {"izquierda" | "derecha"} Extremo */
+
+/** @typedef {Quien | "empate"} Resultado */
+
+/** @typedef {"facil" | "normal" | "dificil"} Dificultad */
+
+/** @typedef {"maquina" | "dos"} ModoJuego */
+
+/**
+ * Efecto de un combo de color: el rival pierde el turno y, si era
+ * un doble, roba hasta 2 fichas ("cantidad").
+ * @typedef {object} Efecto
+ * @property {"bloqueo" | "bloqueo-roba2"} tipo
+ * @property {Quien} jugador Quien ha hecho el combo.
+ * @property {number} [cantidad] Fichas robadas (solo "bloqueo-roba2").
+ */
+
+/**
+ * @typedef {object} Jugada
+ * @property {Ficha} ficha
+ * @property {Extremo} lado
+ */
+
+/**
+ * Ficha guardada en localStorage: [numeroA, colorA, numeroB, colorB].
+ * @typedef {[number, Color, number, Color]} FichaGuardada
+ */
+
 class Ficha {
+    /**
+     * @param {number} numeroA Puntos de la mitad A (0 a 6).
+     * @param {Color} colorA
+     * @param {number} numeroB Puntos de la mitad B (0 a 6).
+     * @param {Color} colorB
+     */
     constructor(numeroA, colorA, numeroB, colorB) {
         this.numeroA = numeroA;
         this.colorA = colorA;
@@ -13,18 +63,26 @@ class Ficha {
     }
 }
 
+/** @type {Color[]} */
 const colores = ["red", "yellow", "blue", "green"];
 
 // Estado de la ronda. Los arrays son const y se vacían con
 // .length = 0 para que los demás archivos siempre vean los mismos.
+/** @type {Ficha[]} */
 const fichasJugador = [];
+/** @type {Ficha[]} */
 const fichasMaquina = [];
+/** @type {Ficha[]} */
 const fichasPozo = [];
+/** @type {Ficha[]} La cadena de la mesa, de izquierda a derecha. */
 const tablero = [];
 
+/** @type {Quien | null} */
 let turno = null;
 let partidaTerminada = false;
+/** @type {Resultado | null} */
 let resultadoPartida = null;
+/** @type {Efecto | null} */
 let ultimoEfecto = null;
 
 let jugadorHaRobado = false;
@@ -32,25 +90,41 @@ let maquinaHaRobado = false;
 
 // Última ficha que se ha puesto en el tablero (de quien sea).
 // La interfaz la usa para animarla en el lado correcto.
+/** @type {Ficha | null} */
 let ultimaFichaColocada = null;
 
+/** @type {number | null} */
 let extremoIzquierdo = null;
+/** @type {Color | null} */
 let colorExtremoIzquierdo = null;
+/** @type {number | null} */
 let extremoDerecho = null;
+/** @type {Color | null} */
 let colorExtremoDerecho = null;
 
 // Números que el jugador NO tiene: cada vez que el jugador
 // tiene que robar, es porque no le sirve ningún extremo.
 // La máquina en modo difícil usa esta pista.
+/** @type {Set<number>} */
 const numerosQueFaltanJugador = new Set();
 
 /* ---------- Utilidades ---------- */
 
+/**
+ * @template T
+ * @param {T[]} lista
+ * @returns {T}
+ */
 function elementoAleatorio(lista) {
     return lista[Math.floor(Math.random() * lista.length)];
 }
 
 // Algoritmo de Fisher-Yates: baraja el array sin sesgos.
+/**
+ * @template T
+ * @param {T[]} lista
+ * @returns {T[]} La misma lista, barajada.
+ */
 function barajar(lista) {
     for (let i = lista.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -60,10 +134,18 @@ function barajar(lista) {
     return lista;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean}
+ */
 function esDoble(ficha) {
     return ficha.numeroA === ficha.numeroB;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @returns {number}
+ */
 function puntosFicha(ficha) {
     return ficha.numeroA + ficha.numeroB;
 }
@@ -72,6 +154,9 @@ function puntosFicha(ficha) {
 
 // Colores de los 7 dobles: dos de cada color menos uno
 // eliminado al azar, así el reparto siempre es 2-2-2-1.
+/**
+ * @returns {Color[]}
+ */
 function crearColoresDobles() {
     const lista = [];
 
@@ -86,6 +171,9 @@ function crearColoresDobles() {
 
 // Las 28 fichas del doble-seis. Los dobles son monocolor y
 // las demás tienen dos colores distintos.
+/**
+ * @returns {Ficha[]}
+ */
 function crearFichas() {
     const coloresDobles = crearColoresDobles();
     const nuevas = [];
@@ -111,6 +199,11 @@ function crearFichas() {
 }
 
 // Devuelve la ficha más alta de una mano según un criterio.
+/**
+ * @param {Ficha[]} mano
+ * @param {(ficha: Ficha) => number} valor
+ * @returns {Ficha | null}
+ */
 function fichaConMayor(mano, valor) {
     let mejor = null;
 
@@ -125,6 +218,9 @@ function fichaConMayor(mano, valor) {
 
 // Decide quién empieza: el doble más alto; si nadie tiene
 // dobles, la ficha con más puntos; si empatan, al azar.
+/**
+ * @returns {{ quien: Quien, ficha: Ficha }}
+ */
 function decidirQuienEmpieza() {
     const dobleJugador = fichaConMayor(fichasJugador.filter(esDoble), puntosFicha);
     const dobleMaquina = fichaConMayor(fichasMaquina.filter(esDoble), puntosFicha);
@@ -156,6 +252,10 @@ function decidirQuienEmpieza() {
     return { quien: "maquina", ficha: altaMaquina };
 }
 
+/**
+ * @param {Ficha[]} mano
+ * @param {Ficha} ficha
+ */
 function quitarDeMano(mano, ficha) {
     const indice = mano.indexOf(ficha);
 
@@ -212,12 +312,21 @@ const CLAVE_RONDA_GUARDADA = "domuno-ronda-en-juego";
 
 // true si al cargar la página se ha recuperado una ronda a medias.
 // Se decide al final de este archivo, con cargarRondaGuardada().
+/** @type {boolean} */
 let rondaRestaurada;
 
+/**
+ * @param {Ficha} ficha
+ * @returns {FichaGuardada}
+ */
 function fichaATexto(ficha) {
     return [ficha.numeroA, ficha.colorA, ficha.numeroB, ficha.colorB];
 }
 
+/**
+ * @param {FichaGuardada} datos
+ * @returns {Ficha}
+ */
 function textoAFicha(datos) {
     return new Ficha(datos[0], datos[1], datos[2], datos[3]);
 }
@@ -260,6 +369,10 @@ function borrarRondaGuardada() {
 
 // Comprueba que lo guardado es una ronda válida antes de usarlo,
 // por si el dato está corrupto o es de una versión anterior.
+/**
+ * @param {any} datos Lo leído de localStorage (puede ser cualquier cosa).
+ * @returns {boolean}
+ */
 function rondaGuardadaEsValida(datos) {
     if (!datos || !["jugador", "maquina"].includes(datos.turno)) {
         return false;
@@ -308,6 +421,9 @@ function rondaGuardadaEsValida(datos) {
 }
 
 // Recupera la ronda guardada. Devuelve true si lo ha conseguido.
+/**
+ * @returns {boolean}
+ */
 function cargarRondaGuardada() {
     let datos;
 
@@ -364,22 +480,38 @@ function cargarRondaGuardada() {
 // Internamente los dos lados se siguen llamando "jugador" y
 // "maquina"; en modo "dos" el lado "maquina" es el Jugador 2.
 const CLAVE_MODO = "domuno-modo";
+/** @type {ModoJuego[]} */
 const MODOS = ["maquina", "dos"];
 
+/** @type {ModoJuego} */
 let modoJuego = "maquina";
+
+/**
+ * Comprueba que un texto (por ejemplo, leído de localStorage) es
+ * un modo de juego válido. Después del if, TypeScript ya sabe que
+ * es un ModoJuego.
+ * @param {string | null} valor
+ * @returns {valor is ModoJuego}
+ */
+function esModoValido(valor) {
+    return /** @type {string[]} */ (MODOS).includes(valor);
+}
 
 try {
     const modoGuardado = localStorage.getItem(CLAVE_MODO);
 
-    if (MODOS.includes(modoGuardado)) {
+    if (esModoValido(modoGuardado)) {
         modoJuego = modoGuardado;
     }
 } catch (error) {
     // Sin almacenamiento se juega contra la máquina.
 }
 
+/**
+ * @param {string} nuevoModo
+ */
 function cambiarModo(nuevoModo) {
-    if (!MODOS.includes(nuevoModo)) {
+    if (!esModoValido(nuevoModo)) {
         return;
     }
 
@@ -393,22 +525,42 @@ function cambiarModo(nuevoModo) {
 }
 
 // ¿Este lado lo maneja una persona?
+/**
+ * @param {Quien} quien
+ * @returns {boolean}
+ */
 function esHumano(quien) {
     return quien === "jugador" || modoJuego === "dos";
 }
 
+/**
+ * @param {Quien} quien
+ * @returns {Quien}
+ */
 function rivalDe(quien) {
     return quien === "jugador" ? "maquina" : "jugador";
 }
 
+/**
+ * @param {Quien} quien
+ * @returns {Ficha[]}
+ */
 function manoDe(quien) {
     return quien === "jugador" ? fichasJugador : fichasMaquina;
 }
 
+/**
+ * @param {Quien} quien
+ * @returns {boolean}
+ */
 function haRobadoEsteTurno(quien) {
     return quien === "jugador" ? jugadorHaRobado : maquinaHaRobado;
 }
 
+/**
+ * @param {Quien} quien
+ * @param {boolean} valor
+ */
 function marcarRobo(quien, valor) {
     if (quien === "jugador") {
         jugadorHaRobado = valor;
@@ -422,22 +574,36 @@ function marcarRobo(quien, valor) {
 // "facil", "normal" o "dificil". Se guarda en localStorage
 // para recordarla entre partidas.
 const CLAVE_DIFICULTAD = "domuno-dificultad";
+/** @type {Dificultad[]} */
 const DIFICULTADES = ["facil", "normal", "dificil"];
 
+/** @type {Dificultad} */
 let dificultad = "normal";
+
+/**
+ * Comprueba que un texto es una dificultad válida.
+ * @param {string | null} valor
+ * @returns {valor is Dificultad}
+ */
+function esDificultadValida(valor) {
+    return /** @type {string[]} */ (DIFICULTADES).includes(valor);
+}
 
 try {
     const dificultadGuardada = localStorage.getItem(CLAVE_DIFICULTAD);
 
-    if (DIFICULTADES.includes(dificultadGuardada)) {
+    if (esDificultadValida(dificultadGuardada)) {
         dificultad = dificultadGuardada;
     }
 } catch (error) {
     // Si el navegador bloquea localStorage, se queda en "normal".
 }
 
+/**
+ * @param {string} nuevaDificultad
+ */
 function cambiarDificultad(nuevaDificultad) {
-    if (!DIFICULTADES.includes(nuevaDificultad)) {
+    if (!esDificultadValida(nuevaDificultad)) {
         return;
     }
 
@@ -452,22 +618,41 @@ function cambiarDificultad(nuevaDificultad) {
 
 /* ---------- Reglas básicas ---------- */
 
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean}
+ */
 function puedeJugarIzquierda(ficha) {
     return ficha.numeroA === extremoIzquierdo || ficha.numeroB === extremoIzquierdo;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean}
+ */
 function puedeJugarDerecha(ficha) {
     return ficha.numeroA === extremoDerecho || ficha.numeroB === extremoDerecho;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean}
+ */
 function esJugable(ficha) {
     return puedeJugarIzquierda(ficha) || puedeJugarDerecha(ficha);
 }
 
+/**
+ * @param {Ficha[]} mano
+ * @returns {Ficha[]}
+ */
 function obtenerFichasJugables(mano) {
     return mano.filter(esJugable);
 }
 
+/**
+ * @param {Ficha} ficha
+ */
 function girarFicha(ficha) {
     [ficha.numeroA, ficha.numeroB] = [ficha.numeroB, ficha.numeroA];
     [ficha.colorA, ficha.colorB] = [ficha.colorB, ficha.colorA];
@@ -475,6 +660,10 @@ function girarFicha(ficha) {
 
 // Coloca la ficha a la derecha (girándola si hace falta).
 // Devuelve true si también coincide el color.
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean} true si también coincide el color.
+ */
 function jugarFichaDerecha(ficha) {
     if (ficha.numeroA !== extremoDerecho) {
         girarFicha(ficha);
@@ -493,6 +682,10 @@ function jugarFichaDerecha(ficha) {
 
 // Coloca la ficha a la izquierda (girándola si hace falta).
 // Devuelve true si también coincide el color.
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean} true si también coincide el color.
+ */
 function jugarFichaIzquierda(ficha) {
     if (ficha.numeroB !== extremoIzquierdo) {
         girarFicha(ficha);
@@ -509,10 +702,19 @@ function jugarFichaIzquierda(ficha) {
     return coincideColor;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {boolean} true si también coincide el color.
+ */
 function jugarEnLado(ficha, lado) {
     return lado === "izquierda" ? jugarFichaIzquierda(ficha) : jugarFichaDerecha(ficha);
 }
 
+/**
+ * @param {Ficha[]} mano
+ * @returns {Ficha | null} La ficha robada, o null si el pozo está vacío.
+ */
 function robarFicha(mano) {
     if (fichasPozo.length === 0) {
         return null;
@@ -526,6 +728,11 @@ function robarFicha(mano) {
 
 // Efectos de color: número + color bloquea al rival y,
 // si además es un doble, el rival roba hasta 2 fichas.
+/**
+ * @param {Ficha} ficha
+ * @param {Quien} quienJuega
+ * @param {boolean} coincideColor
+ */
 function aplicarEfectoColor(ficha, quienJuega, coincideColor) {
     ultimoEfecto = null;
 
@@ -555,6 +762,11 @@ function aplicarEfectoColor(ficha, quienJuega, coincideColor) {
 
 // Termina una jugada ya colocada: comprueba el final de la
 // ronda, aplica el efecto de color y decide el siguiente turno.
+/**
+ * @param {Ficha} ficha
+ * @param {Quien} quienJuega
+ * @param {boolean} coincideColor
+ */
 function terminarJugada(ficha, quienJuega, coincideColor) {
     if (comprobarFinPartida() !== null) {
         return;
@@ -575,6 +787,12 @@ function terminarJugada(ficha, quienJuega, coincideColor) {
 // "quien" es el lado que juega: "jugador" o "maquina" (este
 // último solo lo maneja una persona en el modo de dos jugadores).
 
+/**
+ * @param {Quien} quien
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {boolean} false si la jugada no está permitida.
+ */
 function jugarFicha(quien, ficha, lado) {
     if (turno !== quien || !esHumano(quien) || partidaTerminada) {
         return false;
@@ -607,6 +825,10 @@ function jugarFicha(quien, ficha, lado) {
     return true;
 }
 
+/**
+ * @param {Quien} quien
+ * @returns {boolean} false si ahora no se puede robar.
+ */
 function robarFichaDe(quien) {
     ultimoEfecto = null;
 
@@ -641,6 +863,10 @@ function robarFichaDe(quien) {
 // robada encaje, uno puede guardársela) o, sin haber robado,
 // solo si no hay jugada y el pozo está vacío. Teniendo jugada
 // desde el principio del turno no se puede pasar.
+/**
+ * @param {Quien} quien
+ * @returns {boolean}
+ */
 function puedePasar(quien) {
     if (haRobadoEsteTurno(quien)) {
         return true;
@@ -652,12 +878,20 @@ function puedePasar(quien) {
 // La ficha robada es siempre la última de la mano. Solo hay una
 // (se roba una por turno) y es la única que puede encajar: antes
 // de robar no había jugada y los extremos no han cambiado.
+/**
+ * @param {Quien} quien
+ * @returns {Ficha | null}
+ */
 function fichaRobadaDe(quien) {
     const mano = manoDe(quien);
 
     return haRobadoEsteTurno(quien) && mano.length > 0 ? mano[mano.length - 1] : null;
 }
 
+/**
+ * @param {Quien} quien
+ * @returns {boolean} false si ahora no se puede pasar.
+ */
 function pasarTurnoDe(quien) {
     ultimoEfecto = null;
 
@@ -676,14 +910,25 @@ function pasarTurnoDe(quien) {
 }
 
 // Atajos para el lado "jugador" (los usan las pruebas).
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {boolean}
+ */
 function jugarFichaJugador(ficha, lado) {
     return jugarFicha("jugador", ficha, lado);
 }
 
+/**
+ * @returns {boolean}
+ */
 function robarFichaJugador() {
     return robarFichaDe("jugador");
 }
 
+/**
+ * @returns {boolean}
+ */
 function pasarTurnoJugador() {
     return pasarTurnoDe("jugador");
 }
@@ -691,6 +936,11 @@ function pasarTurnoJugador() {
 /* ---------- La máquina ---------- */
 
 // Número de la ficha que queda en contacto con el extremo.
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {Color}
+ */
 function colorDeConexion(ficha, lado) {
     if (lado === "izquierda") {
         return ficha.numeroB === extremoIzquierdo ? ficha.colorB : ficha.colorA;
@@ -700,6 +950,11 @@ function colorDeConexion(ficha, lado) {
 }
 
 // Calcula qué número quedaría en el extremo donde se juega.
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {number}
+ */
 function extremoResultante(ficha, lado) {
     if (lado === "izquierda") {
         return ficha.numeroB === extremoIzquierdo ? ficha.numeroA : ficha.numeroB;
@@ -708,6 +963,11 @@ function extremoResultante(ficha, lado) {
     return ficha.numeroA === extremoDerecho ? ficha.numeroB : ficha.numeroA;
 }
 
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {number} Cuanto más alto, mejor jugada.
+ */
 function valorarJugadaMaquina(ficha, lado) {
     const colorExtremo =
         lado === "izquierda" ? colorExtremoIzquierdo : colorExtremoDerecho;
@@ -733,6 +993,11 @@ function valorarJugadaMaquina(ficha, lado) {
 // Modo difícil: además de la puntuación normal, la máquina
 // intenta dejar extremos que el jugador no tiene y quedarse
 // con fichas que pueda seguir jugando después.
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {number}
+ */
 function valorarEstrategiaDificil(ficha, lado) {
     const nuevoExtremo = extremoResultante(ficha, lado);
 
@@ -756,6 +1021,10 @@ function valorarEstrategiaDificil(ficha, lado) {
     return extra;
 }
 
+/**
+ * @param {Ficha[]} jugables
+ * @returns {Jugada[]}
+ */
 function listarJugadasPosibles(jugables) {
     const posibles = [];
 
@@ -777,6 +1046,10 @@ function listarJugadasPosibles(jugables) {
     return posibles;
 }
 
+/**
+ * @param {Ficha[]} jugables
+ * @returns {Jugada | null}
+ */
 function elegirMejorJugadaMaquina(jugables) {
     const posibles = listarJugadasPosibles(jugables);
 
@@ -809,6 +1082,10 @@ function elegirMejorJugadaMaquina(jugables) {
 }
 
 // ¿Jugar esta ficha ahora mismo daría un efecto de color?
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean}
+ */
 function daEfectoAhora(ficha) {
     return (
         (puedeJugarIzquierda(ficha) &&
@@ -823,6 +1100,10 @@ function daEfectoAhora(ficha) {
 // Lo hace si jugarla ahora no da efecto y guardarla sale barato:
 // un doble (por si luego da un bloqueo +2) o una ficha de pocos
 // puntos. Cerca del final no se arriesga.
+/**
+ * @param {Ficha} ficha
+ * @returns {boolean}
+ */
 function maquinaSeGuardaLaRobada(ficha) {
     if (dificultad !== "dificil" || daEfectoAhora(ficha)) {
         return false;
@@ -837,6 +1118,9 @@ function maquinaSeGuardaLaRobada(ficha) {
 
 // La máquina juega su turno completo. Deja en maquinaHaRobado
 // si ha tenido que robar, para que la interfaz lo cuente.
+/**
+ * @returns {boolean}
+ */
 function jugarTurnoMaquina() {
     if (turno !== "maquina" || esHumano("maquina") || partidaTerminada) {
         return false;
@@ -881,10 +1165,17 @@ function jugarTurnoMaquina() {
 
 /* ---------- Final de la ronda ---------- */
 
+/**
+ * @param {Ficha[]} mano
+ * @returns {number}
+ */
 function calcularPuntos(mano) {
     return mano.reduce((total, ficha) => total + puntosFicha(ficha), 0);
 }
 
+/**
+ * @returns {Resultado}
+ */
 function decidirGanadorPorBloqueo() {
     const puntosJugador = calcularPuntos(fichasJugador);
     const puntosMaquina = calcularPuntos(fichasMaquina);
@@ -901,6 +1192,9 @@ function decidirGanadorPorBloqueo() {
 }
 
 // Bloqueada: pozo vacío y nadie puede jugar.
+/**
+ * @returns {boolean}
+ */
 function partidaBloqueada() {
     return (
         fichasPozo.length === 0 &&
@@ -911,6 +1205,9 @@ function partidaBloqueada() {
 
 // Devuelve "jugador", "maquina" o "empate" si la ronda
 // ha terminado, o null si sigue.
+/**
+ * @returns {Resultado | null} El resultado, o null si la ronda sigue.
+ */
 function comprobarFinPartida() {
     if (partidaTerminada) {
         return resultadoPartida;
@@ -933,6 +1230,9 @@ function comprobarFinPartida() {
 
 // Puntos que gana el ganador de la ronda: la suma de las
 // fichas que le quedan al perdedor (como en el dominó clásico).
+/**
+ * @returns {number}
+ */
 function puntosGanadosEnRonda() {
     if (resultadoPartida === "jugador") {
         return calcularPuntos(fichasMaquina);

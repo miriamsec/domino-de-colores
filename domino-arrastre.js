@@ -25,6 +25,7 @@
 // Ficha que se está arrastrando ahora mismo (o null).
 // La guardamos aquí porque en "dragover" el navegador no deja
 // leer los datos de dataTransfer, y necesitamos saber si encaja.
+/** @type {Ficha | null} */
 let fichaArrastrada = null;
 
 // Bandera para que el "click" que algunos navegadores lanzan
@@ -33,6 +34,20 @@ let seEstaArrastrando = false;
 
 /* ---------- Comprobaciones ---------- */
 
+/**
+ * Lee de qué lado es un hueco del tablero (su atributo data-lado).
+ * @param {HTMLElement} extremo
+ * @returns {Extremo}
+ */
+function ladoDe(extremo) {
+    return extremo.dataset.lado === "izquierda" ? "izquierda" : "derecha";
+}
+
+/**
+ * @param {Ficha} ficha
+ * @param {Extremo} lado
+ * @returns {boolean}
+ */
 function encajaEnLado(ficha, lado) {
     if (lado === "izquierda") {
         return puedeJugarIzquierda(ficha);
@@ -56,6 +71,11 @@ function obtenerFichaActiva() {
 
 /* ---------- Extremos del tablero (zonas soltables) ---------- */
 
+/**
+ * Hueco de un extremo del tablero donde se sueltan las fichas.
+ * @param {Extremo} lado
+ * @returns {HTMLElement}
+ */
 function crearExtremoTablero(lado) {
     const extremo = document.createElement("div");
 
@@ -149,10 +169,12 @@ function crearExtremoTablero(lado) {
 // Enciende, apaga y colorea los extremos según la ficha activa.
 function actualizarZonasExtremos() {
     const ficha = obtenerFichaActiva();
-    const extremos = document.querySelectorAll(".extremo-tablero");
+    const extremos = /** @type {NodeListOf<HTMLElement>} */ (
+        document.querySelectorAll(".extremo-tablero")
+    );
 
     for (const extremo of extremos) {
-        const lado = extremo.dataset.lado;
+        const lado = ladoDe(extremo);
         const hayFicha = ficha !== null && puedeMoverFichas();
         const encaja = hayFicha && encajaEnLado(ficha, lado);
 
@@ -164,6 +186,11 @@ function actualizarZonasExtremos() {
 
 /* ---------- Fichas de la mano (elementos arrastrables) ---------- */
 
+/**
+ * Prepara una ficha de la mano para arrastrarla con ratón, dedo o teclado.
+ * @param {HTMLElement} fichaVisual El elemento de la ficha en pantalla.
+ * @param {Ficha} ficha La ficha de la lógica que representa.
+ */
 function prepararFichaArrastrable(fichaVisual, ficha) {
     const sePuedeArrastrar = puedeMoverFichas() && esJugable(ficha);
 
@@ -238,12 +265,30 @@ function prepararFichaArrastrable(fichaVisual, ficha) {
 
 /* ---------- Arrastre táctil (dedo) ---------- */
 
+/**
+ * Datos del arrastre con el dedo que está en marcha (o null).
+ * @typedef {object} ArrastreTactil
+ * @property {Ficha} ficha
+ * @property {HTMLElement} fichaVisual
+ * @property {number} inicioX
+ * @property {number} inicioY
+ * @property {HTMLElement | null} fantasma Copia de la ficha que sigue al dedo.
+ * @property {HTMLElement | null} extremoActual Extremo que hay debajo del dedo.
+ * @property {number} idPuntero
+ */
+
+/** @type {ArrastreTactil | null} */
 let arrastreTactil = null;
 
 // Distancia mínima en píxeles para que cuente como arrastre
 // y no como un simple toque.
 const UMBRAL_ARRASTRE = 10;
 
+/**
+ * @param {PointerEvent} event
+ * @param {HTMLElement} fichaVisual
+ * @param {Ficha} ficha
+ */
 function empezarArrastreTactil(event, fichaVisual, ficha) {
     arrastreTactil = {
         ficha: ficha,
@@ -260,6 +305,9 @@ function empezarArrastreTactil(event, fichaVisual, ficha) {
     document.addEventListener("pointercancel", cancelarArrastreTactil);
 }
 
+/**
+ * @param {PointerEvent} event
+ */
 function moverArrastreTactil(event) {
     const datos = arrastreTactil;
 
@@ -286,7 +334,7 @@ function moverArrastreTactil(event) {
         fichaArrastrada = datos.ficha;
 
         const caja = datos.fichaVisual.getBoundingClientRect();
-        const fantasma = datos.fichaVisual.cloneNode(true);
+        const fantasma = /** @type {HTMLElement} */ (datos.fichaVisual.cloneNode(true));
 
         fantasma.classList.add("ficha-fantasma");
         fantasma.style.width = caja.width + "px";
@@ -305,6 +353,7 @@ function moverArrastreTactil(event) {
     // ¿Qué extremo hay debajo del dedo?
     const debajo = document.elementFromPoint(event.clientX, event.clientY);
 
+    /** @type {HTMLElement | null} */
     const extremo = debajo ? debajo.closest(".extremo-tablero") : null;
 
     if (extremo !== datos.extremoActual) {
@@ -320,6 +369,9 @@ function moverArrastreTactil(event) {
     }
 }
 
+/**
+ * @param {PointerEvent} event
+ */
 function terminarArrastreTactil(event) {
     const datos = arrastreTactil;
 
@@ -333,7 +385,7 @@ function terminarArrastreTactil(event) {
     limpiarArrastreTactil();
 
     if (habiaArrastre && extremo) {
-        jugarFichaEnLado(datos.ficha, extremo.dataset.lado);
+        jugarFichaEnLado(datos.ficha, ladoDe(extremo));
     }
 }
 

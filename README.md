@@ -201,11 +201,12 @@ Comprueban el reparto, los colores de los dobles, los efectos de color, las regl
 
 Además, **GitHub revisa el código y ejecuta estas pruebas solo** cada vez que se sube algo (archivo `.github/workflows/pruebas.yml`). El resultado aparece como ✅ o ❌ junto a cada commit y en la etiqueta del principio de este README.
 
-## Revisar el código: ESLint y Prettier
+## Revisar el código: ESLint, tipos y Prettier
 
 Para desarrollar se usan dos herramientas. **No forman parte del juego**: el juego sigue sin cargar ninguna librería, y estas solo se instalan en el ordenador de quien programa.
 
 - **ESLint** busca errores: nombres mal escritos, variables que no se usan, `==` en vez de `===`… Como los archivos del juego comparten funciones y variables, `eslint.config.js` lee lo que declara cada archivo y se lo pasa a los demás. Así avisa si se usa un nombre que no existe en ningún archivo.
+- **Tipos con JSDoc**: el código sigue siendo JavaScript normal, pero lleva comentarios que dicen qué es cada cosa, por ejemplo `@param {Ficha} ficha` o `@param {Extremo} lado`. Los tipos del juego (`Ficha`, `Color`, `Quien`, `Extremo`, `Efecto`…) están al principio de `domino-logica.js`. **TypeScript** los lee (solo para revisar, no cambia nada al ejecutar) y avisa de errores como escribir `"izquierdo"` en vez de `"izquierda"`, pasar un número donde va una ficha o `"Jugador 1"` donde va `"jugador"`. La configuración está en `jsconfig.json`.
 - **Prettier** deja todo el código con el mismo formato (sangría de 4 espacios, comillas dobles, líneas de hasta 90 caracteres…). Su configuración está en `.prettierrc.json`.
 
 La primera vez hay que instalarlas (hace falta [Node.js](https://nodejs.org/)):
@@ -216,15 +217,18 @@ npm install
 
 Comandos:
 
-| Comando                   | Qué hace                                                       |
-| ------------------------- | -------------------------------------------------------------- |
-| `npm run lint`            | Busca errores con ESLint.                                      |
-| `npm run lint:arreglar`   | Arregla solo los errores que ESLint sabe corregir.             |
-| `npm run formato`         | Da formato a todos los archivos con Prettier.                  |
-| `npm run formato:revisar` | Comprueba el formato sin cambiar nada.                         |
-| `npm run revisar`         | Lo hace todo: ESLint, formato y pruebas. Úsalo antes de subir. |
+| Comando                   | Qué hace                                                              |
+| ------------------------- | --------------------------------------------------------------------- |
+| `npm run lint`            | Busca errores con ESLint.                                             |
+| `npm run lint:arreglar`   | Arregla solo los errores que ESLint sabe corregir.                    |
+| `npm run tipos`           | Revisa los tipos JSDoc con TypeScript.                                |
+| `npm run formato`         | Da formato a todos los archivos con Prettier.                         |
+| `npm run formato:revisar` | Comprueba el formato sin cambiar nada.                                |
+| `npm run revisar`         | Lo hace todo: ESLint, tipos, formato y pruebas. Úsalo antes de subir. |
 
 **En Visual Studio Code**, al abrir el proyecto aparece una sugerencia para instalar las extensiones **ESLint** y **Prettier** (están en `.vscode/extensions.json`). Con ellas, los errores se subrayan mientras escribes y el código se formatea solo al guardar (`.vscode/settings.json`).
+
+Los tipos no necesitan ninguna extensión: VS Code lee `jsconfig.json` y subraya en rojo los errores de tipos al momento. Además, al pasar el ratón por encima de una función muestra qué recibe y qué devuelve, y al escribir sugiere los valores posibles (por ejemplo, `"izquierda"` o `"derecha"`).
 
 ## Estructura del proyecto
 
@@ -241,6 +245,7 @@ Comandos:
 | `tests/logica.test.js`          | Pruebas automáticas de las reglas (`npm test`).                                                                                           |
 | `package.json`                  | Comandos (`npm test`, `npm run lint`…) y las herramientas de desarrollo; el juego no tiene dependencias.                                  |
 | `package-lock.json`             | Versiones exactas de ESLint y Prettier, para que todo el mundo use las mismas.                                                            |
+| `jsconfig.json`                 | Configuración de los tipos: TypeScript revisa los comentarios JSDoc de los archivos del juego.                                            |
 | `eslint.config.js`              | Configuración de ESLint.                                                                                                                  |
 | `.prettierrc.json`              | Configuración de Prettier.                                                                                                                |
 | `.vscode/`                      | Extensiones recomendadas y formato al guardar en VS Code.                                                                                 |
@@ -283,7 +288,7 @@ No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegado
 - Web Audio API
 - PWA: manifest y service worker (app instalable y sin conexión)
 - GitHub Actions (pruebas automáticas)
-- ESLint y Prettier (solo para desarrollar)
+- ESLint, TypeScript (tipos con JSDoc) y Prettier (solo para desarrollar)
 
 ## Funcionalidades principales
 
@@ -309,3 +314,4 @@ No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegado
 20. Instalable como app en el móvil y el ordenador, y jugable sin internet.
 21. Pruebas automáticas en GitHub con cada subida.
 22. Código revisado con ESLint y con formato uniforme gracias a Prettier.
+23. Tipos con JSDoc revisados por TypeScript, sin cambiar a TypeScript.

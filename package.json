@@ -7,15 +7,17 @@
         "test": "node tests/logica.test.js",
         "lint": "eslint .",
         "lint:arreglar": "eslint . --fix",
+        "tipos": "tsc -p jsconfig.json",
         "formato": "prettier --write .",
         "formato:revisar": "prettier --check .",
-        "revisar": "npm run lint && npm run formato:revisar && npm test"
+        "revisar": "npm run lint && npm run tipos && npm run formato:revisar && npm test"
     },
     "devDependencies": {
         "@eslint/js": "10.0.1",
         "eslint": "10.16.0",
         "eslint-config-prettier": "10.1.9",
         "globals": "17.15.0",
-        "prettier": "3.10.2"
+        "prettier": "3.10.2",
+        "typescript": "7.0.2"
     }
 }
