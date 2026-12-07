@@ -2,6 +2,11 @@
 
 [![Pruebas](https://github.com/miriamsec/domino-de-colores/actions/workflows/pruebas.yml/badge.svg)](https://github.com/miriamsec/domino-de-colores/actions/workflows/pruebas.yml)
 
+<p align="center">
+    <img src="capturas/juego.webp" alt="Partida de DomUno en el ordenador: fichas de colores en la mesa y el extremo donde encaja la ficha elegida iluminado en verde" width="640">
+    <img src="capturas/movil.webp" alt="DomUno en el móvil" width="150">
+</p>
+
 **DomUno** es un juego web basado en el dominó tradicional, pero con algunas mecánicas inspiradas en UNO.
 
 El juego utiliza las 28 fichas clásicas del dominó doble-seis, aunque en este caso cada mitad de la ficha tiene también un color. Gracias a eso, además de hacer coincidir los números como en un dominó normal, se pueden activar efectos especiales cuando también coincide el color.
@@ -254,6 +259,7 @@ Los tipos no necesitan ninguna extensión: VS Code lee `jsconfig.json` y subraya
 | `inicio nuevo/logo-domuno.webp` | Logo principal del juego.                                                                                                                 |
 | `inicio nuevo/inicioIn.webp`    | Fondo de la pantalla de inicio.                                                                                                           |
 | `inicio nuevo/qr-domino.png`    | Código QR de la pantalla de inicio.                                                                                                       |
+| `capturas/`                     | Capturas del juego que se ven en este README.                                                                                             |
 | `manifest.json`                 | Nombre, colores e iconos de la app instalable.                                                                                            |
 | `sw.js`                         | Service worker: guarda el juego para que funcione sin internet.                                                                           |
 | `domino-instalable.js`          | Registra el service worker cuando el juego está en una web.                                                                               |
