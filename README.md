@@ -1,5 +1,7 @@
 # DomUno · Dominó de colores
 
+[![Pruebas](https://github.com/miriamsec/domino-de-colores/actions/workflows/pruebas.yml/badge.svg)](https://github.com/miriamsec/domino-de-colores/actions/workflows/pruebas.yml)
+
 **DomUno** es un juego web basado en el dominó tradicional, pero con algunas mecánicas inspiradas en UNO.
 
 El juego utiliza las 28 fichas clásicas del dominó doble-seis, aunque en este caso cada mitad de la ficha tiene también un color. Gracias a eso, además de hacer coincidir los números como en un dominó normal, se pueden activar efectos especiales cuando también coincide el color.
@@ -173,6 +175,18 @@ El proyecto no necesita instalación ni dependencias externas.
 
 También se puede ejecutar con una extensión como Live Server desde Visual Studio Code.
 
+### Instalarlo como app
+
+Cuando el juego está publicado en una web (por ejemplo en Vercel), se puede **instalar** como una app y **funciona sin internet**:
+
+- **Android (Chrome):** menú ⋮ → *Instalar aplicación* o *Añadir a pantalla de inicio*.
+- **iPhone (Safari):** botón Compartir → *Añadir a pantalla de inicio*.
+- **Ordenador (Chrome o Edge):** icono de instalar en la barra de direcciones.
+
+Al abrir `index.html` con doble clic el juego funciona igual, pero no se puede instalar: los navegadores solo lo permiten desde una web (`https`) o desde `localhost` (Live Server).
+
+Las actualizaciones llegan solas: la app abre al momento con la versión guardada y descarga la nueva para la siguiente vez. Si se añade o se renombra un archivo, hay que incluirlo en la lista `ARCHIVOS` de `sw.js` y subir el número de `VERSION`.
+
 Las imágenes están en formato **WebP** (unos 0,55 MB en total, frente a los 7 MB de los PNG originales) para que el juego cargue rápido también en el móvil.
 
 ## Pruebas
@@ -183,7 +197,9 @@ Las reglas del juego tienen pruebas automáticas. Solo hace falta tener [Node.js
 npm test
 ```
 
-Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda, los puntos que la ronda se recupera bien al recargar y el modo 2 jugadores (que cada uno solo pueda mover en su turno, que nadie mueva las fichas de la máquina y que una ronda guardada de un modo no se cargue en el otro). Además simulan 9000 rondas completas contra la máquina (3000 por dificultad) y 300 a 2 jugadores para asegurarse de que ninguna se queda atascada ni se pierden fichas.
+Comprueban el reparto, los colores de los dobles, los efectos de color, las reglas de robar y pasar, el final de la ronda, los puntos, que la ronda se recupera bien al recargar y el modo 2 jugadores (que cada uno solo pueda mover en su turno, que nadie mueva las fichas de la máquina y que una ronda guardada de un modo no se cargue en el otro). Además simulan 9000 rondas completas contra la máquina (3000 por dificultad) y 300 a 2 jugadores para asegurarse de que ninguna se queda atascada ni se pierden fichas.
+
+Además, **GitHub ejecuta estas pruebas solo** cada vez que se sube algo (archivo `.github/workflows/pruebas.yml`). El resultado aparece como ✅ o ❌ junto a cada commit y en la etiqueta del principio de este README.
 
 ## Estructura del proyecto
 
@@ -204,6 +220,11 @@ Comprueban el reparto, los colores de los dobles, los efectos de color, las regl
 | `inicio nuevo/logo-domuno.webp` | Logo principal del juego. |
 | `inicio nuevo/inicioIn.webp` | Fondo de la pantalla de inicio. |
 | `inicio nuevo/qr-domino.png` | Código QR de la pantalla de inicio. |
+| `manifest.json` | Nombre, colores e iconos de la app instalable. |
+| `sw.js` | Service worker: guarda el juego para que funcione sin internet. |
+| `domino-instalable.js` | Registra el service worker cuando el juego está en una web. |
+| `iconos/` | Iconos de la app (192 y 512 px, versión recortable y favicon). |
+| `.github/workflows/pruebas.yml` | Ejecuta `npm test` en GitHub con cada subida. |
 
 ## Cómo se conectan los archivos
 
@@ -216,6 +237,7 @@ domino-arrastre.js  → arrastrar y soltar; llama a jugarFichaEnLado()
 domino-interfaz.js  → dibuja en pantalla el estado de la lógica
 domino-controles.js → botones; une interfaz y lógica
 domino-cursor.js    → cursor (independiente)
+domino-instalable.js → registra sw.js para instalar la app (independiente)
 ```
 
 La regla principal es que **`domino-logica.js` no sabe nada del HTML**: solo cambia el estado (manos, tablero, turno…) y la interfaz lo dibuja. Por eso las pruebas pueden cargar la lógica sola en Node.
@@ -230,6 +252,8 @@ No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegado
 - HTML Drag and Drop API
 - Pointer Events
 - Web Audio API
+- PWA: manifest y service worker (app instalable y sin conexión)
+- GitHub Actions (pruebas automáticas)
 
 ## Funcionalidades principales
 
@@ -252,3 +276,5 @@ No se usan módulos de JavaScript (`import`/`export`) a propósito: los navegado
 17. Pruebas automáticas de las reglas.
 18. Modo 2 jugadores en el mismo dispositivo, con pantalla para pasar el turno sin ver la mano del otro.
 19. Imágenes en WebP para una carga rápida.
+20. Instalable como app en el móvil y el ordenador, y jugable sin internet.
+21. Pruebas automáticas en GitHub con cada subida.
